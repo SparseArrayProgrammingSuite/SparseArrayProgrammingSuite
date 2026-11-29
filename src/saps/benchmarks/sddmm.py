@@ -460,8 +460,8 @@ class SDDMMBenchmark(Benchmark):
     @property
     def notes(self) -> str:
         return (
-            r"The multiplication of two matrices.C_ik = \sum_k A_ij B_jk Sampled matrix "
-            "multiplication is a performant core primitivefor machine learning "
+            r"The multiplication of two matrices.C_ik = \sum_k A_ij B_jk Sampled "
+            "matrix multiplication is a performant core primitivefor machine learning "
             "algorithms like ALS, Sparse Factor Analysis, and Graph Neural Networks."
         )
 

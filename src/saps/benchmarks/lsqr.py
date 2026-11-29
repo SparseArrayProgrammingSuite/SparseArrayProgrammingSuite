@@ -431,8 +431,9 @@ class LSQRBenchmark(Benchmark):
     @property
     def correctness(self) -> str:
         return (
-            r"LSQR stops on either of Paige and Saunders' tests, a small residual $\|b "
-            r"- Ax\|$ or a small gradient $\|A^\top(b - Ax)\|$~\cite{paige1982lsqr}, so "
+            "LSQR stops on either of Paige and Saunders' tests, a small residual "
+            r"$\|b - Ax\|$ or a small gradient $\|A^\top(b - Ax)\|$"
+            r"~\cite{paige1982lsqr}, so "
             "we check that the result passes one of them under any floating-point "
             r"reassociation~\cite[(2.6)]{higham_accuracy_1993}."
         )

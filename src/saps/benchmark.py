@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 import enum
 import inspect
 import logging
@@ -123,7 +123,7 @@ class License:
 
     spdx: str
     ref: Ref
-    date_accessed: datetime.date
+    date_accessed: dt.date
     redistributable: bool
     notes: str = ""
 

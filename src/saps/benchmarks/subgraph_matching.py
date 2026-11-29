@@ -2818,8 +2818,8 @@ class SubgraphMatchingBenchmark(Benchmark):
         return (
             "Counts the matches of small query graphs, or motifs, within a larger "
             r"labeled graph. For example, $\sum_{ijk} "
-            r"\mathit{Coworkers}_{ij}\mathit{Friends}_{ik}\mathit{Friends}_{kj}$ counts "
-            "the coworkers who share a friend."
+            r"\mathit{Coworkers}_{ij}\mathit{Friends}_{ik}\mathit{Friends}_{kj}$ "
+            "counts the coworkers who share a friend."
         )
 
     @property

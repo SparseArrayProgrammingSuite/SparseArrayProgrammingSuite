@@ -411,8 +411,8 @@ class _FiniteDifferenceBenchmarkMixin:
             "Integrates nonlinear hyperbolic PDEs with the Lax--Friedrichs method. In "
             r"one dimension, the update rule is $u_i^{n+1} = \frac{1}{2}(u_{i+1}^n + "
             r"u_{i-1}^n) - \frac{\Delta t}{2 \Delta x} \left(f(u_{i+1}^n) - "
-            r"f(u_{i-1}^n)\right)$, where $f$ is the flux. The stencil update is stored "
-            "as a banded sparse matrix."
+            r"f(u_{i-1}^n)\right)$, where $f$ is the flux. The stencil update is "
+            "stored as a banded sparse matrix."
         )
 
 

@@ -555,8 +555,8 @@ class CCSDBenchmark(Benchmark):
         return (
             "Each amplitude sums many products, so we bound every float64 evaluation "
             "of the kernel with ball (midpoint-radius interval) arithmetic under any "
-            r"floating-point reassociation~\cite[(2.6)]{higham_accuracy_1993} and check "
-            "that each output lies within its bound."
+            r"floating-point reassociation~\cite[(2.6)]{higham_accuracy_1993} "
+            "and check that each output lies within its bound."
         )
 
     @property

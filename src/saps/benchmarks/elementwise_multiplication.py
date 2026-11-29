@@ -524,8 +524,8 @@ class ElementwiseMultiplicationBenchmark(Benchmark):
     def correctness(self) -> str:
         return (
             "Each output entry is one rounded product, so we check entries to an "
-            r"absolute error of $\gamma_1 \max_{ij} |A_{ij} B_{ij}|$, where $\gamma_n = "
-            r"n\epsilon/(1 - n\epsilon)$ for machine epsilon $\epsilon$."
+            r"absolute error of $\gamma_1 \max_{ij} |A_{ij} B_{ij}|$, where "
+            r"$\gamma_n = n\epsilon/(1 - n\epsilon)$ for machine epsilon $\epsilon$."
         )
 
     @property

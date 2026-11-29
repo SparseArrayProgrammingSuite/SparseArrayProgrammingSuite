@@ -11,14 +11,14 @@ data is not counted as a license for that data.
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 
 from saps.benchmark import Author, License, Ref
 
 # Each license below was checked on one of these days.
-_ACCESSED_2026_11_18 = datetime.date(2026, 11, 18)
-_ACCESSED_2026_11_19 = datetime.date(2026, 11, 19)
-_ACCESSED_2026_11_20 = datetime.date(2026, 11, 20)
+_ACCESSED_2026_11_18 = dt.date(2026, 11, 18)
+_ACCESSED_2026_11_19 = dt.date(2026, 11, 19)
+_ACCESSED_2026_11_20 = dt.date(2026, 11, 20)
 
 SAPS = License(
     spdx="MIT",
@@ -246,7 +246,7 @@ FROSTT_MATMUL = License(
         authors=[Author("FROSTT")],
         url="http://frostt.io/tensors/matmul/",
     ),
-    date_accessed=datetime.date(2026, 11, 20),
+    date_accessed=dt.date(2026, 11, 20),
     redistributable=True,
     notes=(
         "FROSTT's matmul_* tensors. No license is stated, but there is nothing to "

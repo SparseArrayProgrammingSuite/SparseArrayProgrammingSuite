@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import re
 
 import pytest
@@ -40,8 +40,8 @@ GENERATORS = _generators()
 
 
 def _check_license(license: License) -> None:
-    assert isinstance(license.date_accessed, datetime.date)
-    assert license.date_accessed <= datetime.date.today()
+    assert isinstance(license.date_accessed, dt.date)
+    assert license.date_accessed <= dt.date.today()
     assert license.ref.url, "a license must say where it was found"
     assert isinstance(license.redistributable, bool)
     assert isinstance(license.notes, str)
@@ -100,7 +100,7 @@ def test_license_metadata_is_json_ready():
     license = License(
         spdx="CC-BY-4.0",
         ref=Ref(title="About", authors=[Author("A. Person")], url="https://x.test"),
-        date_accessed=datetime.date(2026, 11, 18),
+        date_accessed=dt.date(2026, 11, 18),
         redistributable=True,
         notes="The About page says so.",
     )
@@ -131,7 +131,7 @@ def test_reference_generators_share_their_sources_license():
 _OTHER = License(
     spdx="CC0-1.0",
     ref=Ref(title="Other", authors=[Author("B. Person")], url="https://y.test"),
-    date_accessed=datetime.date(2026, 11, 18),
+    date_accessed=dt.date(2026, 11, 18),
     redistributable=False,
 )
 

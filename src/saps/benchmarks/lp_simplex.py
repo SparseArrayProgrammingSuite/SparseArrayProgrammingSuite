@@ -706,10 +706,10 @@ class LPSimplexBenchmark(Benchmark):
     @property
     def description(self) -> str:
         return (
-            r"The revised simplex method solves standard-form linear programs $\min c^T "
-            r"x$ subject to $A x = b$ and $x \ge 0$, moving between basic feasible "
-            "solutions while maintaining and updating a basis inverse rather than a "
-            "full tableau."
+            "The revised simplex method solves standard-form linear programs "
+            r"$\min c^T x$ subject to $A x = b$ and $x \ge 0$, moving between basic "
+            "feasible solutions while maintaining and updating a basis inverse rather "
+            "than a full tableau."
         )
 
     @property
