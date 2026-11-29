@@ -453,6 +453,7 @@ IXI = License(
     ref=Ref(
         title="IXI Dataset",
         authors=[Author("IXI - Information eXtraction from Images")],
+        year=2016,
         url="https://brain-development.org/ixi-dataset/",
     ),
     date_accessed=_ACCESSED_2026_11_20,

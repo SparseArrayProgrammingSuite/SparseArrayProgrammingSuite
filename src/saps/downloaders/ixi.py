@@ -14,9 +14,12 @@ import numpy as np
 from saps.benchmark import Author, Ref
 from saps.downloaders.cache import download_lock, source_cache_dir
 
+# The page carries no date; the Wayback Machine first captured it on
+# 2016-02-01, so that is its year.
 IXI_REF = Ref(
     title="IXI Dataset",
     authors=[Author("IXI - Information eXtraction from Images")],
+    year=2016,
     url="https://brain-development.org/ixi-dataset/",
 )
 
