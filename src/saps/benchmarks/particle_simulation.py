@@ -941,7 +941,16 @@ class ParticleSimulationLyonGenerator(Generator[ParticleSimulationLyonDataset]):
                     "Dense Crowd Dynamics and Pedestrian Trajectories: A Multiscale "
                     "Field Dataset from the Festival of Lights in Lyon"
                 ),
-                authors=licenses.LYON_FESTIVAL_OF_LIGHTS.ref.authors,
+                authors=[
+                    Author("Oscar Dufour"),
+                    Author("Huu-Tu Dang"),
+                    Author("Jakob Cordes"),
+                    Author("Raphael Korbmacher"),
+                    Author("Mohcine Chraibi"),
+                    Author("Benoit Gaudou"),
+                    Author("Alexandre Nicolas"),
+                    Author("Antoine Tordeux"),
+                ],
                 journal="Scientific Data",
                 volume=12,
                 pages="718",

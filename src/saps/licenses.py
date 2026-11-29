@@ -561,7 +561,6 @@ LYON_FESTIVAL_OF_LIGHTS = License(
         publisher="Zenodo",
         year=2024,
         url="https://zenodo.org/records/13830435",
-        doi="10.5281/zenodo.13830435",
     ),
     date_accessed=_ACCESSED_2026_11_20,
     redistributable=True,

@@ -535,15 +535,12 @@ class GCNBackwardSuiteSparseGenerator(Generator[GCNBackwardDataset]):
     @property
     def notes(self) -> str:
         return (
-            "Graphs are widely used for abstracting systems of interacting objects,"
-            " such as social networks (Easley et al., 2010), knowledge graphs (Nickel"
-            " et al., 2015), molecular graphs (Wu et al., 2018), and biological"
-            " networks (Barabasi & Oltvai, 2004), as well as for modeling 3D objects"
-            " (Simonovsky & Komodakis, 2017), manifolds (Bronstein et al., 2017), and"
-            " source code (Allamanis et al., 2017). Machine learning (ML), especially"
-            " deep learning, on graphs is an emerging field (Hamilton et al., 2017b;"
-            " Bronstein et al., 2017). W. Hu et al. To represent a graph, an adjaceny"
-            " matrix is used, which is inherently sparse."
+            "Trains the GCN on SuiteSparse graphs, symmetrized and normalized to "
+            r"$D^{-1/2}(A + I)D^{-1/2}$ as in the GCNs of the Open Graph Benchmark "
+            "(Hu et al., 2020) and Scorch (Yan et al., 2024); raw matrix values make "
+            "gradient descent overflow within a few iterations. The node features, "
+            "weights, and targets are standard normal from a fixed seed, and the "
+            "biases are zero."
         )
 
     @property
@@ -972,6 +969,22 @@ class GCNBackwardBenchmark(Benchmark):
                 year=2020,
                 url="https://arxiv.org/abs/2005.00687",
             ),
+            Ref(
+                title=(
+                    "Derivation of Back-propagation for Graph Convolutional Networks "
+                    "using Matrix Calculus and its Application to Explainable "
+                    "Artificial Intelligence"
+                ),
+                authors=[
+                    Author("Yen-Che Hsiao"),
+                    Author("Rongting Yue"),
+                    Author("Abhishek Dutta"),
+                ],
+                journal="Arxiv",
+                volume="arXiv:2408.01408",
+                year=2024,
+                url="https://arxiv.org/abs/2408.01408",
+            ),
         ]
 
     @property
@@ -985,22 +998,34 @@ class GCNBackwardBenchmark(Benchmark):
     @property
     def notes(self) -> str:
         return (
-            "Benchmarks 2-layer GCN training loop (forward, backward, weight updates). "
-            "Each iteration: Forward pass: Z1 = A @ X H1_pre = Z1 @ W1 + b1 H1 = "
-            "ReLU(H1_pre) Z2 = A @ H1 Y = Z2 @ W2 + b2 Backward pass (MSE loss): dY = "
-            "(2/N) * (Y - T) dW2 = Z2.T @ dY db2 = sum(dY, axis=0) dZ2 = dY @ W2.T dH1 "
-            "= A.T @ dZ2 dH1_pre = dH1 * (H1_pre > 0) dW1 = Z1.T @ dH1_pre db1 = "
-            "sum(dH1_pre, axis=0) Weight updates: W1 = W1 - lr * dW1 b1 = b1 - lr * "
-            "db1 W2 = W2 - lr * dW2 b2 = b2 - lr * db2 Graphs are widely used for "
-            "abstracting systems of interacting objects, such as social networks "
-            "(Easley et al., 2010), knowledge graphs (Nickel et al., 2015), molecular "
-            "graphs (Wu et al., 2018), and biological networks (Barabasi & Oltvai, "
-            "2004), as well as for modeling 3D objects (Simonovsky & Komodakis, 2017), "
-            "manifolds (Bronstein et al., 2017), and source code (Allamanis et al., "
-            "2017). Machine learning (ML), especially deep learning, on graphs is an "
-            "emerging field (Hamilton et al., 2017b; Bronstein et al., 2017). W. Hu et "
-            "al. To represent a graph, an adjaceny matrix is used, which is inherently "
-            "sparse."
+            "Graphs abstract systems of interacting objects, such as social "
+            "networks, knowledge graphs, molecules, and biological networks, and "
+            "machine learning on graphs is an emerging field (Hu et al., 2020). A "
+            "graph is represented by its adjacency matrix A, which is sparse, and "
+            "the backward pass multiplies by both A and its transpose A.T. The "
+            "backpropagation derivation follows Hsiao et al. (2024).\n"
+            "\n"
+            "Each iteration:\n"
+            "    Forward pass:\n"
+            "        Z1 = A @ X\n"
+            "        H1_pre = Z1 @ W1 + b1\n"
+            "        H1 = ReLU(H1_pre)\n"
+            "        Z2 = A @ H1\n"
+            "        Y = Z2 @ W2 + b2\n"
+            "    Backward pass (MSE loss):\n"
+            "        dY = (2/N) * (Y - T)\n"
+            "        dW2 = Z2.T @ dY\n"
+            "        db2 = sum(dY, axis=0)\n"
+            "        dZ2 = dY @ W2.T\n"
+            "        dH1 = A.T @ dZ2\n"
+            "        dH1_pre = dH1 * (H1_pre > 0)\n"
+            "        dW1 = Z1.T @ dH1_pre\n"
+            "        db1 = sum(dH1_pre, axis=0)\n"
+            "    Weight updates:\n"
+            "        W1 = W1 - lr * dW1\n"
+            "        b1 = b1 - lr * db1\n"
+            "        W2 = W2 - lr * dW2\n"
+            "        b2 = b2 - lr * db2"
         )
 
     @property

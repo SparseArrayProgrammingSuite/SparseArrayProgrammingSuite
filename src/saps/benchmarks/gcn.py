@@ -376,15 +376,10 @@ class GCNSuiteSparseGenerator(Generator[GCNDataset]):
     @property
     def notes(self) -> str:
         return (
-            "Graphs are widely used for abstracting systems of interacting objects,"
-            " such as social networks (Easley et al., 2010), knowledge graphs (Nickel"
-            " et al., 2015), molecular graphs (Wu et al., 2018), and biological"
-            " networks (Barabasi & Oltvai, 2004), as well as for modeling 3D objects"
-            " (Simonovsky & Komodakis, 2017), manifolds (Bronstein et al., 2017), and"
-            " source code (Allamanis et al., 2017). Machine learning (ML), especially"
-            " deep learning, on graphs is an emerging field (Hamilton et al., 2017b;"
-            " Bronstein et al., 2017). W. Hu et al. To represent a graph, an adjaceny"
-            " matrix is used, which is inherently sparse."
+            "Runs the GCN on SuiteSparse graphs, symmetrized and normalized to "
+            r"$D^{-1/2}(A + I)D^{-1/2}$ as in the GCNs of the Open Graph Benchmark "
+            "(Hu et al., 2020) and Scorch (Yan et al., 2024). The node features and "
+            "weights are standard normal from a fixed seed, and the biases are zero."
         )
 
     @property
@@ -820,18 +815,12 @@ class GCNBenchmark(Benchmark):
     @property
     def notes(self) -> str:
         return (
-            "Computes a 2-layer Graph Convolutional Network forward pass: h1 = "
-            "ReLU(adjacency @ features @ weights1 + bias1) output = adjacency @ h1 @ "
-            "weights2 + bias2 Implementation based on Scorch (Yan et al., 2024). "
-            "Graphs are widely used for abstracting systems of interacting objects, "
-            "such as social networks (Easley et al., 2010), knowledge graphs (Nickel "
-            "et al., 2015), molecular graphs (Wu et al., 2018), and biological "
-            "networks (Barabasi & Oltvai, 2004), as well as for modeling 3D objects "
-            "(Simonovsky & Komodakis, 2017), manifolds (Bronstein et al., 2017), and "
-            "source code (Allamanis et al., 2017). Machine learning (ML), especially "
-            "deep learning, on graphs is an emerging field (Hamilton et al., 2017b; "
-            "Bronstein et al., 2017). W. Hu et al. To represent a graph, an adjaceny "
-            "matrix is used, which is inherently sparse."
+            "Graphs abstract systems of interacting objects, such as social "
+            "networks, knowledge graphs, molecules, and biological networks, and "
+            "machine learning on graphs is an emerging field (Hu et al., 2020). A "
+            "graph convolutional network (Kipf and Welling, 2016) multiplies by the "
+            "graph's adjacency matrix, which is sparse. The implementation is "
+            "hand-written, following Scorch (Yan et al., 2024)."
         )
 
     @property
