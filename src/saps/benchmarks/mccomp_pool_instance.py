@@ -17,8 +17,8 @@ from saps.benchmark import (
     ShellBenchmark,
 )
 from saps.downloaders.mccomp import (
-    download_mccomp_pool_instance,
     mccomp_pool_record_url,
+    read_mccomp_pool_instance,
 )
 
 
@@ -1541,9 +1541,8 @@ class MCCompPoolInstanceGenerator(Generator[MCCompPoolDataset]):
         return MCCOMP_POOL_MODEL_COUNTING_INSTANCES + MCCOMP_POOL_WEIGHTED_INSTANCES
 
     def generate(self, dataset: MCCompPoolDataset) -> DataInstance:
-        path = download_mccomp_pool_instance(dataset.source_path)
-        with lzma.open(path, "rt", encoding="utf-8", errors="replace") as file:
-            text = file.read()
+        compressed = read_mccomp_pool_instance(dataset.source_path)
+        text = lzma.decompress(compressed).decode("utf-8", errors="replace")
         return DataInstance(
             inputs=[from_numpy(np.frombuffer(text.encode("utf-8"), dtype=np.uint8))],
             meta={
