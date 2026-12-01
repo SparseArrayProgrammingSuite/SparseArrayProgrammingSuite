@@ -13909,6 +13909,16 @@
     "file": "src/saps/benchmarks/gcn.py",
     "freshness": "279ac30c687ee5b0515ebc5e978d78c041c5083fdccbddca1e077d90ee8d2813"
   },
+  "goodbooks_ratings.goodbooks": {
+    "digest": "c57eb070542d4e0bf28e1f62c73fba0083ee4bab8cf0aec59c829a0eac485b9f",
+    "file": "src/saps/benchmarks/goodbooks.py",
+    "freshness": "48a1f71e0ae6a0870179005dd81bce99ef12494dcab50b1e27798a621d28bde8"
+  },
+  "jl_kmeans_goodbooks_reference.goodbooks": {
+    "digest": "6a8eede934f83296eed4d051c19b77b628fec4aa873f750eb9415fb5d1d65b19",
+    "file": "src/saps/benchmarks/jl_kmeans.py",
+    "freshness": "7b006105f99f9e0e092624de9bb23864a97358ac4c4a02141bf9f6362806e42e"
+  },
   "jl_kmeans_netflix_prize_reference.netflix": {
     "digest": "e4fa127e514121e33ddbcea751c1c203b307e8ac24ab8040147134655eee9cc2",
     "file": "src/saps/benchmarks/jl_kmeans.py",
@@ -14615,9 +14625,9 @@
     "freshness": "802df2d8c5da9e3654287d2ba99a4e3a282a13d8ae5264d569564410ed6b6784"
   },
   "lth_conv2_onnx.pruned": {
-    "digest": "46b3d838cee29fca1e5bc133a921d478ae92acc93693b5fe31b14d6faf324506",
+    "digest": "452c19d5e6703643053ca51d522e627c646580cd2c65f127f6d772324c27b1de",
     "file": "src/saps/benchmarks/lth_conv2.py",
-    "freshness": "36ff3a3539e486ef0cc43593211736bbf8de7fb0efd427577ac7b726512d126a"
+    "freshness": "bd17597c7c07218a8d059d96df55dfe5eecd6c0d3d1e9d01c29e75c0663e8e7a"
   },
   "matrix_multiplication_dense.large": {
     "digest": "79926870ecf56b24a7e59ffbc80dfa81c226abd744d663511a5ec55d9747f0cd",
@@ -14958,6 +14968,146 @@
     "digest": "835487d4c99e7e372d7b1b24c9223c3f5259497b3f1ca8d053f37b50229bd5ed",
     "file": "src/saps/benchmarks/model_counting.py",
     "freshness": "c6f3741b2817f5d51ece96f6a9e0f6d74bfa29209d94775b5fe2868e0c37f871"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/plain/vlsat_10_17": {
+    "digest": "e645d1b20540595711ab550fb6e1cc4e37c43c6cc7997b8bdb66f7cb893065e6",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/plain/vlsat_12_16": {
+    "digest": "e484fcd3e7a477ec370ff88f6c3297a352c18ffd9f9478e073137f6916506aee",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/plain/vlsat_14_19": {
+    "digest": "eca1cfac5fa56ddfc610c1b4bee6aaf76f6aaacca7bd829d48e49e794f6d8158",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/plain/vlsat_15_23": {
+    "digest": "fcf1058b75eb626f7bfa3a1bf45cc36ca5119123bf4fd49396700495b9cad08b",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/plain/vlsat_16_24": {
+    "digest": "c16b1bab86d3cb3f5e33fb94314fccc3f8b95724311462639b2f3710f70b33cf",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/plain/vlsat_18_21": {
+    "digest": "2d65a2639d21d76349292d14ea4c4101fd6e9e9d3944e83273f2cbd8e7f522cd",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/plain/vlsat_18_49": {
+    "digest": "ef0521008e5ec105755c8fcb99363a1ee64145841900db5965a506eb3dc84de4",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/plain/vlsat_21_40": {
+    "digest": "26695a7d29267d033a133d968fdc15f17aea25ee44042ca0b4f452a5a045a2b5",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/plain/vlsat_24_34": {
+    "digest": "49e7e34fcfbbe2700b5a8f9d029151bc09037fc21b1f141ce845a446e9f9e943",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/plain/vlsat_24_56": {
+    "digest": "ccb30ba389f8590fd58488b8715124b24f75c3a6264c03c955e722b2fb37ae01",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/plain/vlsat_27_54": {
+    "digest": "9db82f9cfa2ddc780ba569f00f2a60997ddaa17d6e1a674db936290c46bbae0f",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/plain/vlsat_28_56": {
+    "digest": "c968049d94d559a44b16bd4d3b6f1ece2b62a4d3d84ecc9523235d4d28ca76b6",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/preprocessed_bpe/vlsat_10_17_cnf_bpe": {
+    "digest": "ec2bf11aa3edca6f5265a44ccc6596eacb54dbc01475dea8d4e0d5bd70ef059d",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/preprocessed_bpe/vlsat_14_19_cnf_bpe": {
+    "digest": "fbcff692722d6b87eb19bfd3083fd478a785fcc1d2151b5ef42375b42d67f6d6",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/preprocessed_bpe/vlsat_15_23_cnf_bpe": {
+    "digest": "8968646af97951096145dbb83bfcaa3a0d277055119b2a496d5164d5236c42f9",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/preprocessed_bpe/vlsat_18_49_cnf_bpe": {
+    "digest": "4ebf4d307cc39e6074968eb1fef2abe857532f4e61cd2953b089c8f7b7859728",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/preprocessed_bpe/vlsat_24_34_cnf_bpe": {
+    "digest": "1507f43e4c12cabef256b50b146e01a9358ab1666424186b92189319959ae540",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/preprocessed_bpe/vlsat_24_56_cnf_bpe": {
+    "digest": "9bf9c421401d8d770fef4825304a35491e8d6cda1a3e391c64a522826498e880",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/preprocessed_bpe/vlsat_28_56_cnf_bpe": {
+    "digest": "69de4f8b28816d559ecc3d70c231f43f9df49dbab218480373d487f9cb3871e0",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/preprocessed_pmc/vlsat_15_23_cnf_pmc": {
+    "digest": "9388f87686d128baf75ba8e667dbc0f316131262dc231d0d4aea4e6099f7ff99",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/preprocessed_pmc/vlsat_18_21_cnf_pmc": {
+    "digest": "d14f38a942276f1574f857955afe40ea4df99f8115d745d662789a7577eceb98",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/preprocessed_pmc/vlsat_24_34_cnf_pmc": {
+    "digest": "37ad379352bd97c82005f0e42e10616c009038bad383fbad5f3bbf3256a6180b",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set1_VLSAT_Garavel-Bouvier_2020-03-10/preprocessed_pmc/vlsat_24_56_cnf_pmc": {
+    "digest": "acaedc5234648236620cd6d25167af0fdd463c3c8fb6c6d4dd394ff45bfe6c47",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set7_dfremont_26bf90f7fe/preprocessed_pmc/basic/quasi-application/iscas89-xor/V3/s27_3_2_cnf_pmc": {
+    "digest": "28014294a7257b324744a3b4376922fcc842a046bc7c513be01aaea9446eabd5",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set7_dfremont_26bf90f7fe/preprocessed_pmc/basic/quasi-application/iscas89-xor/V7/s27_7_4_cnf_pmc": {
+    "digest": "1992ff1f26dbe2f70e5a660a1cefe2a08cb9e92755aac2e00ce7a7ef43fcbd64",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set8_gpusat_Fichte-Hecher-Zisser_2020-01-01/plain/s27_3_2": {
+    "digest": "b601e08565cbfa0a5ccfab04d28f75eba32c7a76a19834ee8d29bad9f3a2983a",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.MC2020_Track1_Set8_gpusat_Fichte-Hecher-Zisser_2020-01-01/plain/s27_7_4": {
+    "digest": "6a02695beb5543ddae50b2383550a28676ff8f1d82e67e9b529a8877acc453f8",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
+  },
+  "mccomp_pool_instance.mc2020_track1_000": {
+    "digest": "5ed5aef0cc892fc3656cf3eca7a73163c3d9c3536ebaa7a3963ed2221b646d8f",
+    "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+    "freshness": "84a3412d53e3fdd0f7335ad3fc4bad65953ce74498250d29be2441d6ca4d7bd9"
   },
   "mcl_snap_reference.CollegeMsg": {
     "digest": "e6d003cea6445229d2dc13e9c62471b935037d45a226bb439e66951c3d09332f",
@@ -16423,6 +16573,11 @@
     "digest": "7b6a835f70d136142766b48b4f97045d675ad91a5f6c16fca78499c1f6c22222",
     "file": "src/saps/benchmarks/particle_simulation.py",
     "freshness": "da7dffee8ce0813dfe03c474d406495ae06cec2418d0430ec13e7822b52c6d58"
+  },
+  "pass_images.pass_32x32": {
+    "digest": "ec758d8cb3a70b1e1272f1c1851ffe929ef214e1c9f15271124101fc2cd64639",
+    "file": "src/saps/benchmarks/pass_images.py",
+    "freshness": "7a316c4850c771192273367b647c540d53e6f9f5ec5dd63e7402cf75bb69fa60"
   },
   "qasmbench_circuit.cat_state_n22": {
     "digest": "bda3ff5288119d219ccbb7fcb3d905f46dfe29db8393c20f05910394871c0889",

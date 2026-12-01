@@ -1,0 +1,52 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-30-2026 14:14:28
+Job ID:    16392044
+User ID:   wahrens6
+Account:   gts-wahrens6-pose
+Job name:  dataset-upload
+Partition: cpu-large
+QOS:       inferno
+---------------------------------------
+ WARN cache for Repodata at /storage/home/hcoda1/7/wahrens6/.cache/rattler/cache/repodata is on a network/parallel filesystem (NFS/SMB/FUSE/BeeGFS/Lustre/GPFS/CephFS), redirected to /tmp/pixi-cache-wahrens6/repodata for this run. Set [cache.repodata] in config.toml or PIXI_CACHE_DIR to override, or [cache.netfs-redirect] = "never" to keep the original path.
+INFO:root:Using SAPS config: {'environment_type': 'existing:same'}
+· Using SAPS config: {'environment_type': 'existing:same'}INFO:root:Using SAPS outputs directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/chunk-1
+
+· Using SAPS outputs directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/chunk-1INFO:root:Using SAPS dataset cache: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/cache
+
+· Using SAPS dataset cache: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/cacheINFO:root:Using SAPS machine files directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/machine_files/chunk-1
+
+· Using SAPS machine files directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/machine_files/chunk-1INFO:root:Discovering benchmarks
+
+· Discovering benchmarksINFO:root:Benchmarking existing-py_storage_scratch1_7_wahrens6_SparseArrayProgrammingSuite_.pixi_envs_default_bin_python3
+Discovered 7 benchmark entries for caching
+Using process timeout: 3600.0 seconds
+
+· Benchmarking existing-py_storage_scratch1_7_wahrens6_SparseArrayProgrammingSuite_.pixi_envs_default_bin_python3INFO:root:lth_conv2.LTHConv2Benchmark.time_lth_conv2
+
+·· lth_conv2.LTHConv2Benchmark.time_lth_conv2                      okINFO:root:======================= =====
+        dataset              
+----------------------- -----
+ lth_conv2_onnx.pruned   n/a 
+======================= =====
+
+·· ======================= =====
+           dataset              
+   ----------------------- -----
+    lth_conv2_onnx.pruned   n/a 
+   ======================= =====
+INFO:root:...ellBenchmark.time_mccomp_pool_instance_shell
+
+·· ...ellBenchmark.time_mccomp_pool_instance_shell[2026-12-01T02:14:57.376] error: *** JOB 16392044 ON atl1-1-02-003-27-2 CANCELLED AT 2026-12-01T02:14:57 DUE TO TIME LIMIT ***
+---------------------------------------
+Begin Slurm Epilog: Dec-01-2026 02:15:27
+Job ID:        16392044
+Array Job ID:  16388088_1
+User ID:       wahrens6
+Account:       gts-wahrens6-pose
+Job name:      dataset-upload
+Resources:     cpu=24,mem=720G,node=1
+Rsrc Used:     cput=12-00:13:36,vmem=0,walltime=12:00:34,mem=6028452K,energy_used=0
+Partition:     cpu-large
+QOS:           inferno
+Nodes:         atl1-1-02-003-27-2
+---------------------------------------

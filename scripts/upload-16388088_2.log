@@ -1,0 +1,39 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-30-2026 14:16:16
+Job ID:    16392064
+User ID:   wahrens6
+Account:   gts-wahrens6-pose
+Job name:  dataset-upload
+Partition: cpu-large
+QOS:       inferno
+---------------------------------------
+ WARN cache for Repodata at /storage/home/hcoda1/7/wahrens6/.cache/rattler/cache/repodata is on a network/parallel filesystem (NFS/SMB/FUSE/BeeGFS/Lustre/GPFS/CephFS), redirected to /tmp/pixi-cache-wahrens6/repodata for this run. Set [cache.repodata] in config.toml or PIXI_CACHE_DIR to override, or [cache.netfs-redirect] = "never" to keep the original path.
+INFO:root:Using SAPS config: {'environment_type': 'existing:same'}
+· Using SAPS config: {'environment_type': 'existing:same'}INFO:root:Using SAPS outputs directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/chunk-2
+
+· Using SAPS outputs directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/chunk-2INFO:root:Using SAPS dataset cache: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/cache
+
+· Using SAPS dataset cache: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/cacheINFO:root:Using SAPS machine files directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/machine_files/chunk-2
+
+· Using SAPS machine files directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/machine_files/chunk-2INFO:root:Discovering benchmarks
+
+· Discovering benchmarksINFO:root:Benchmarking existing-py_storage_scratch1_7_wahrens6_SparseArrayProgrammingSuite_.pixi_envs_default_bin_python3
+Discovered 4 benchmark entries for caching
+Using process timeout: 3600.0 seconds
+
+· Benchmarking existing-py_storage_scratch1_7_wahrens6_SparseArrayProgrammingSuite_.pixi_envs_default_bin_python3INFO:root:...ellBenchmark.time_mccomp_pool_instance_shell
+
+·· ...ellBenchmark.time_mccomp_pool_instance_shell[2026-12-01T02:16:15.315] error: *** JOB 16392064 ON atl1-1-02-003-26-1 CANCELLED AT 2026-12-01T02:16:15 DUE TO TIME LIMIT ***
+---------------------------------------
+Begin Slurm Epilog: Dec-01-2026 02:16:23
+Job ID:        16392064
+Array Job ID:  16388088_2
+User ID:       wahrens6
+Account:       gts-wahrens6-pose
+Job name:      dataset-upload
+Resources:     cpu=24,mem=720G,node=1
+Rsrc Used:     cput=12-00:01:12,vmem=0,walltime=12:00:03,mem=1972640K,energy_used=0
+Partition:     cpu-large
+QOS:           inferno
+Nodes:         atl1-1-02-003-26-1
+---------------------------------------
