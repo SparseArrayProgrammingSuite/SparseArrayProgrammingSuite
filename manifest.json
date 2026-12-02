@@ -13929,10 +13929,15 @@
     "file": "src/saps/benchmarks/jl_kmeans.py",
     "freshness": "4951db1c5a9368dc29c787419344f5fb5bf84f224a38a98654a4fc629e1beb73"
   },
+  "jl_kmeans_openml_reference.fashion_mnist": {
+    "digest": "85539fd9840b652b84d3a4b34f7aee866f46f00cef1d8857cb9e139fcdc2ebfe",
+    "file": "src/saps/benchmarks/jl_kmeans.py",
+    "freshness": "5a3fd28470f9ffef240fcc6c9911d94cad44b8e452bca422b72e92d9650e776f"
+  },
   "jl_kmeans_openml_reference.mnist": {
     "digest": "7fa2543f84b1841b65d196fcc00a118ff3934a530a8124d1da9cbf2d74095a74",
     "file": "src/saps/benchmarks/jl_kmeans.py",
-    "freshness": "7b006105f99f9e0e092624de9bb23864a97358ac4c4a02141bf9f6362806e42e"
+    "freshness": "5a3fd28470f9ffef240fcc6c9911d94cad44b8e452bca422b72e92d9650e776f"
   },
   "lp_simplex_lpnetlib_reference.lp_25fv47": {
     "digest": "7b0f26fa7966aae2bf39704e1878cf77ca0fd9cc279ef5bf9405a08178ed986c",
@@ -29819,10 +29824,15 @@
     "file": "src/saps/benchmarks/openml.py",
     "freshness": "729709b90d995f9ada4cee60f3d3412305c28f6b70775506f6b1315b28b03404"
   },
-  "openml_dataset.mnist": {
-    "digest": "2ea65838b960050d299b37676495f44b9de867c87f73e370fa46f5185cd7e851",
+  "openml_dataset.fashion_mnist": {
+    "digest": "4d09b65996b8e875ed0112cb9e0e5baaf16d7273eb81822ca8147ac48a90e438",
     "file": "src/saps/benchmarks/openml.py",
-    "freshness": "c22286afe830eaff20ddb19632a2d84fcc389d70237496baf277a2b75e4b9829"
+    "freshness": "a730a873b4d5f7c309ba63c48d99a6816a481d7022090c8e788dd579b1000ef4"
+  },
+  "openml_dataset.mnist": {
+    "digest": "7c781c478f8db6a9252901a1e5c573f235f1a02b09744ba8427a844c5008b3a1",
+    "file": "src/saps/benchmarks/openml.py",
+    "freshness": "a730a873b4d5f7c309ba63c48d99a6816a481d7022090c8e788dd579b1000ef4"
   },
   "pagerank_snap_reference.CollegeMsg": {
     "digest": "7140a9bda0567fe1aab4813f6a7b16d7eff6f393041289c81595e1524796effe",
@@ -30339,20 +30349,30 @@
     "file": "src/saps/benchmarks/simhash_ann.py",
     "freshness": "920ab1bee232467040bb310e5622bf94c9b33a18518c644eda43c89c07acf5c4"
   },
-  "simhash_ann_openml_dense_reference.mnist": {
-    "digest": "3c79e601e80c28c497b81b84b3af1aa037109feecde489a7ac866fdecedea20b",
+  "simhash_ann_openml_dense_reference.fashion_mnist": {
+    "digest": "8d0f2afb27f3263a65530f74a619620d2aad71004387510ab6981499f4a30d2f",
     "file": "src/saps/benchmarks/simhash_ann.py",
-    "freshness": "5fcebe901bc6816c6f95613f7468231a17f5ed14b6e97f33e64ea77e15761d72"
+    "freshness": "28ad48d7570cb99711e1f367ba6fa6518ee430058aa653e465695f3714489fea"
+  },
+  "simhash_ann_openml_dense_reference.mnist": {
+    "digest": "5926d233258d846be6dc9f6c89289f5051447d16de4c10099e24e35518b156be",
+    "file": "src/saps/benchmarks/simhash_ann.py",
+    "freshness": "28ad48d7570cb99711e1f367ba6fa6518ee430058aa653e465695f3714489fea"
   },
   "simhash_ann_openml_sparse_reference.cifar10": {
     "digest": "a04b5f005721fc79c40dc3b79f7d24c44489272ad1e77d34bfcb70b5d541dcd4",
     "file": "src/saps/benchmarks/simhash_ann.py",
     "freshness": "920ab1bee232467040bb310e5622bf94c9b33a18518c644eda43c89c07acf5c4"
   },
-  "simhash_ann_openml_sparse_reference.mnist": {
-    "digest": "1553cf3e0346c5dc53df059441a91f228993d110bf678d516e2c5d893661f9ec",
+  "simhash_ann_openml_sparse_reference.fashion_mnist": {
+    "digest": "bb4a072435c6c5440d30d835d4ab3a9aec7ead4561bc9507eb841e2a68ddd164",
     "file": "src/saps/benchmarks/simhash_ann.py",
-    "freshness": "5fcebe901bc6816c6f95613f7468231a17f5ed14b6e97f33e64ea77e15761d72"
+    "freshness": "28ad48d7570cb99711e1f367ba6fa6518ee430058aa653e465695f3714489fea"
+  },
+  "simhash_ann_openml_sparse_reference.mnist": {
+    "digest": "35bc6adff3165a577ff3ba3e98d0501da2df04041b72a2d8c2fd7682941ee68e",
+    "file": "src/saps/benchmarks/simhash_ann.py",
+    "freshness": "28ad48d7570cb99711e1f367ba6fa6518ee430058aa653e465695f3714489fea"
   },
   "simhash_ann_random_dense.large": {
     "digest": "396a98876708537637242fdd320f2cb3357bc4a59354b75d2747f6870585a63e",
