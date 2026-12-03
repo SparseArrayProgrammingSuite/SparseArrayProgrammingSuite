@@ -13917,7 +13917,7 @@
   "jl_kmeans_goodbooks_reference.goodbooks": {
     "digest": "6a8eede934f83296eed4d051c19b77b628fec4aa873f750eb9415fb5d1d65b19",
     "file": "src/saps/benchmarks/jl_kmeans.py",
-    "freshness": "7b006105f99f9e0e092624de9bb23864a97358ac4c4a02141bf9f6362806e42e"
+    "freshness": "5a3fd28470f9ffef240fcc6c9911d94cad44b8e452bca422b72e92d9650e776f"
   },
   "jl_kmeans_netflix_prize_reference.netflix": {
     "digest": "e4fa127e514121e33ddbcea751c1c203b307e8ac24ab8040147134655eee9cc2",
@@ -30332,12 +30332,12 @@
   "simhash_ann_goodbooks_dense_reference.goodbooks": {
     "digest": "7e04fe9588800747390d943463eb93d69446c5a8278821803690ca92ac22e1f3",
     "file": "src/saps/benchmarks/simhash_ann.py",
-    "freshness": "5fcebe901bc6816c6f95613f7468231a17f5ed14b6e97f33e64ea77e15761d72"
+    "freshness": "28ad48d7570cb99711e1f367ba6fa6518ee430058aa653e465695f3714489fea"
   },
   "simhash_ann_goodbooks_sparse_reference.goodbooks": {
     "digest": "ea78eea67a6a8edee024c5c0f653bb4c2c29d8ba04196e87d68feedd8ad19ec1",
     "file": "src/saps/benchmarks/simhash_ann.py",
-    "freshness": "5fcebe901bc6816c6f95613f7468231a17f5ed14b6e97f33e64ea77e15761d72"
+    "freshness": "28ad48d7570cb99711e1f367ba6fa6518ee430058aa653e465695f3714489fea"
   },
   "simhash_ann_netflix_prize_dense_reference.netflix": {
     "digest": "2d7587dc2317e662b15e2e1459ba1477d1916603df52315081c6a293e887e5e8",
