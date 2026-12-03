@@ -8,7 +8,7 @@ from binsparse.conversions import from_numpy, to_numpy
 
 from frameworks.saps_numpy import NumpyFramework
 from frameworks.saps_smart import SmartSparseFramework
-from saps.benchmark import Param
+from saps.benchmark import Param, ShellBenchmark
 from saps.benchmarks import cp_als, hosvd
 from saps.benchmarks.cp_als import CPALSFactorizableGenerator, CPALSFROSTTGenerator
 from saps.benchmarks.hosvd import (
@@ -43,6 +43,7 @@ def test_dimension_cases_partition_datasets(name, generator_classes):
         benchmark.name: benchmark
         for benchmark in _benchmark_instances()
         if benchmark.name.startswith(name)
+        and not isinstance(benchmark, ShellBenchmark)
     }
     assert set(benchmarks) == {f"{name}_{n}d" for n in (3, 4, 5)}
 

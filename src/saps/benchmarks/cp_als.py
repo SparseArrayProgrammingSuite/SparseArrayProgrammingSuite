@@ -2,7 +2,7 @@ import math
 
 import numpy as np
 
-from binsparse.conversions import from_numpy
+from binsparse.conversions import from_numpy, to_numpy
 from numba import njit, prange
 
 from saps import licenses
@@ -16,6 +16,9 @@ from saps.benchmark import (
     Inherit,
     License,
     Ref,
+    ReferenceDataset,
+    ReferenceGenerator,
+    ShellBenchmark,
 )
 from saps.benchmarks.frostt import (
     fetch_frostt_tensor,
@@ -570,6 +573,14 @@ class CPALSFROSTTGenerator(Generator[CPALSFROSTTDataset]):
         ]
 
     def generate(self, dataset: CPALSFROSTTDataset):
+        problem = self.generate_inputs(dataset)
+        reference = CPALSFROSTTReferenceGenerator().cached_generate(
+            ReferenceDataset(dataset)
+        )
+        problem.ref_meta = {**problem.ref_meta, **reference.ref_meta}
+        return problem
+
+    def generate_inputs(self, dataset: CPALSFROSTTDataset) -> DataInstance:
         raw = fetch_frostt_tensor(dataset.tensor_name)
         X = raw.inputs[0]
         shape = raw.meta["shape"]
@@ -579,15 +590,57 @@ class CPALSFROSTTGenerator(Generator[CPALSFROSTTDataset]):
         dtype = np.result_type(X.level.level.values.dtype, np.float32)
         rng = np.random.default_rng(0)
         initial = [rng.random((size, rank)).astype(dtype) for size in shape]
-        ref_meta = raw.ref_meta or input_norms(X)
-        fit = reference_fit(
-            X, initial, dataset.max_iter, ref_meta["input_squared_norm"]
-        )
         return DataInstance(
             inputs=[X, *(from_numpy(factor) for factor in initial)],
             meta={"n": dataset.n, "rank": rank, "max_iter": dataset.max_iter},
-            ref_meta={**ref_meta, "reference_fit": fit},
+            ref_meta=raw.ref_meta or input_norms(X),
         )
+
+
+class CPALSFROSTTReferenceGenerator(ReferenceGenerator[CPALSFROSTTDataset]):
+    @property
+    def name(self) -> str:
+        return "cp_als_frostt_reference"
+
+    @property
+    def pretty_name(self) -> str:
+        return "Canonical Polyadic Alternating Least Squares (CP-ALS) FROSTT Reference"
+
+    @property
+    def description(self) -> str:
+        return (
+            "Float64 CP-ALS fits for CP-ALS FROSTT, cached apart from its inputs."
+        )
+
+    @property
+    def license(self) -> License | None:
+        return CPALSFROSTTGenerator().license
+
+    @property
+    def datasets(self) -> list[ReferenceDataset[CPALSFROSTTDataset]]:
+        # Unlicensed tensors are in no suite, so their fits aren't cached either.
+        return [
+            ReferenceDataset(dataset)
+            for dataset in CPALSFROSTTGenerator().datasets
+            if dataset.suites
+        ]
+
+    def generate(self, dataset: ReferenceDataset[CPALSFROSTTDataset]) -> DataInstance:
+        problem = CPALSFROSTTGenerator().generate_inputs(dataset.dataset)
+        X, *initial = problem.inputs
+        fit = reference_fit(
+            X,
+            [to_numpy(factor) for factor in initial],
+            dataset.dataset.max_iter,
+            problem.ref_meta["input_squared_norm"],
+        )
+        return DataInstance(inputs=[], meta={}, ref_meta={"reference_fit": fit})
+
+
+class CPALSFROSTTReferenceShellBenchmark(ShellBenchmark):
+    @property
+    def generator(self) -> Generator:
+        return CPALSFROSTTReferenceGenerator()
 
 
 class CPALSBenchmark(Benchmark):
