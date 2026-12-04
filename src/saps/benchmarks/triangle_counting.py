@@ -307,7 +307,7 @@ class TriangleCountingSNAPGenerator(Generator[TriangleCountingDataset]):
             TriangleCountingDataset("soc-sign-bitcoin-alpha", expected=22_153, suites=["standard", "trace"]),
             TriangleCountingDataset("com-LiveJournal", expected=177_820_130, suites=["standard"]),
             # GraphMiner: friendster.
-            TriangleCountingDataset("com-Friendster", expected=4_173_724_142, suites=["standard"]),
+            TriangleCountingDataset("com-Friendster", expected=4_173_724_142, suites=["standard-long"]),
             # GraphMiner: com-Orkut.
             TriangleCountingDataset("com-Orkut", expected=627_584_181, suites=["standard"]),
             # GraphMiner's youtube is a different graph.

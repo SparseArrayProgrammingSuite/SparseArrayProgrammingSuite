@@ -270,6 +270,23 @@ pixi run ./bin/run_benchmark.py --cache-datasets
 
 Dataset digests should be content hashes of serialized data. Freshness records belong in manifest metadata; they should not force a new remote object when the data bytes have not changed.
 
+## Publishing Datasets To Zenodo
+
+`bin/upload_zenodo.py` publishes the cached datasets of the `standard` and `shell` suites, except `standard-long`, to Zenodo, one record per generator. Each record holds one uncompressed zip whose files sit at their storage prefixes, `<generator>/<dataset>/<digest>.bsp.h5`. The uploader stops if any of these datasets has a license that does not allow redistribution, and it skips a generator until every one of its datasets has a fresh manifest record, so run it after a refresh. It finds each file in the cache, downloading it through the storage backend if needed, and publishes a new version of a generator's record only when the generator's digests change. It then writes each dataset's zip URL and byte range into its manifest record as a `zenodo` location, and the published records into `zenodo.json`.
+
+Without `--publish`, it prints the plan. Publishing needs an access token from your Zenodo account settings, and cannot be undone, so try it on the sandbox first with a sandbox token and copies of the manifest and records:
+
+```bash
+cp manifest.json /tmp/manifest.json
+ZENODO_TOKEN=... pixi run ./bin/upload_zenodo.py --publish \
+  --server https://sandbox.zenodo.org \
+  --manifest /tmp/manifest.json --records /tmp/zenodo.json \
+  --generator ode_slicot
+ZENODO_TOKEN=... pixi run ./bin/upload_zenodo.py --publish
+```
+
+Commit the updated `manifest.json` and `zenodo.json`.
+
 ## Testing Other Frameworks
 
 The default pixi environment installs the NumPy, SciPy, pydata/sparse, smart, tagger and GraphBLAS frameworks, which data generation uses for reference solutions. `pixi.toml` defines an environment for each of the others (CuPy, Finch, Galley, PyTorch, Scorch). Each environment's task runs that framework's tests and every `suite-test` dataset under it, in one process:
