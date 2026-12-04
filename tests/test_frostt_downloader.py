@@ -1,6 +1,7 @@
 import gzip
 
 import numpy as np
+import pytest
 
 from saps.benchmarks.frostt import _TENSORS
 from saps.downloaders.frostt import _RHS_DTYPES, _parse_tns
@@ -81,3 +82,26 @@ def test_parse_tns_preserves_large_integer_value_literals(tmp_path):
 
     assert values.dtype == np.int64
     assert values.tolist() == [value]
+
+
+def test_parse_tns_reads_zero_indexed_files(tmp_path):
+    path = tmp_path / "zero-indexed.tns.gz"
+    _write_tns(path, "0 2 5\n1 0 6\n")
+
+    indices, values, shape = _parse_tns(
+        path, np.int64, expected_shape=(2, 3), index_base=0
+    )
+
+    assert shape == (2, 3)
+    assert sorted(zip(*(idx.tolist() for idx in indices))) == [(0, 2), (1, 0)]
+
+
+def test_parse_tns_rejects_indices_outside_the_shape(tmp_path):
+    path = tmp_path / "out-of-bounds.tns.gz"
+    # A 0-indexed file read as 1-indexed yields a -1 index.
+    _write_tns(path, "0 1 5\n")
+
+    with pytest.raises(ValueError, match="mode 0 indices span"):
+        _parse_tns(path, np.int64, expected_shape=(2, 2))
+    with pytest.raises(ValueError, match="mode 1 indices span"):
+        _parse_tns(path, np.int64, expected_shape=(2, 1), index_base=0)

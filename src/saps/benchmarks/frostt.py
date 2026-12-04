@@ -333,7 +333,8 @@ _TENSORS: list[FROSTTDataset] = [
         path="lanl2/lanl2.tns.gz",
         url="https://frostt-tensors.s3.us-east-2.amazonaws.com/LANL2/lanl2.tns.gz",
         order=5,
-        shape=(3760, 11153, 8710, 75146, 8),
+        # The file is 0-indexed (see _ZERO_INDEXED in the downloader).
+        shape=(3761, 11154, 8711, 75147, 9),
         license=licenses.FROSTT_LANL2,
         suites=["shell"],
         description=(
