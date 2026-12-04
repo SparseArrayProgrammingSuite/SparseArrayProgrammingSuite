@@ -1,0 +1,80 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-04-2026 02:32:49
+Job ID:    16597255
+User ID:   wahrens6
+Account:   gts-wahrens6-pose
+Job name:  dataset-upload
+Partition: cpu-large
+QOS:       inferno
+---------------------------------------
+ WARN cache for Repodata at /storage/home/hcoda1/7/wahrens6/.cache/rattler/cache/repodata is on a network/parallel filesystem (NFS/SMB/FUSE/BeeGFS/Lustre/GPFS/CephFS), redirected to /tmp/pixi-cache-wahrens6/repodata for this run. Set [cache.repodata] in config.toml or PIXI_CACHE_DIR to override, or [cache.netfs-redirect] = "never" to keep the original path.
+INFO:root:Using SAPS config: {'environment_type': 'existing:same'}
+· Using SAPS config: {'environment_type': 'existing:same'}INFO:root:Using SAPS outputs directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/chunk-7
+
+· Using SAPS outputs directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/chunk-7INFO:root:Using SAPS dataset cache: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/cache
+
+· Using SAPS dataset cache: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/cacheINFO:root:Using SAPS machine files directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/machine_files/chunk-7
+
+· Using SAPS machine files directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/machine_files/chunk-7INFO:root:Discovering benchmarks
+
+· Discovering benchmarksINFO:root:Benchmarking existing-py_storage_scratch1_7_wahrens6_SparseArrayProgrammingSuite_.pixi_envs_default_bin_python3
+Discovered 1 benchmark entries for caching
+Using process timeout: 3600.0 seconds
+
+· Benchmarking existing-py_storage_scratch1_7_wahrens6_SparseArrayProgrammingSuite_.pixi_envs_default_bin_python3INFO:root:ode.BackwardEulerBenchmark.time_backward_euler
+
+·· ode.BackwardEulerBenchmark.time_backward_euler                  okINFO:root:=============================== =====
+            dataset                  
+------------------------------- -----
+          ode_rc.small           n/a 
+         ode_rlc.small           n/a 
+    ode_lotka_volterra.small     n/a 
+      ode_brusselator.2x2        n/a 
+    ode_brusselator.100x100      n/a 
+        ode_slicot.eady          n/a 
+      ode_slicot.CDplayer        n/a 
+         ode_slicot.fom          n/a 
+       ode_slicot.random         n/a 
+         ode_slicot.pde          n/a 
+      ode_slicot.heat-cont       n/a 
+       ode_slicot.Orr-Som        n/a 
+         ode_slicot.iss          n/a 
+        ode_slicot.build         n/a 
+        ode_slicot.beam          n/a 
+ ode_suitesparse.ww_36_pmec_36   n/a 
+=============================== =====
+
+·· =============================== =====
+               dataset                  
+   ------------------------------- -----
+             ode_rc.small           n/a 
+            ode_rlc.small           n/a 
+       ode_lotka_volterra.small     n/a 
+         ode_brusselator.2x2        n/a 
+       ode_brusselator.100x100      n/a 
+           ode_slicot.eady          n/a 
+         ode_slicot.CDplayer        n/a 
+            ode_slicot.fom          n/a 
+          ode_slicot.random         n/a 
+            ode_slicot.pde          n/a 
+         ode_slicot.heat-cont       n/a 
+          ode_slicot.Orr-Som        n/a 
+            ode_slicot.iss          n/a 
+           ode_slicot.build         n/a 
+           ode_slicot.beam          n/a 
+    ode_suitesparse.ww_36_pmec_36   n/a 
+   =============================== =====
+cache summary: selected=1 failed_benchmark_entries=0
+---------------------------------------
+Begin Slurm Epilog: Dec-04-2026 02:39:28
+Job ID:        16597255
+Array Job ID:  16597255_7
+User ID:       wahrens6
+Account:       gts-wahrens6-pose
+Job name:      dataset-upload
+Resources:     cpu=24,mem=720G,node=1
+Rsrc Used:     cput=03:32:00,vmem=0,walltime=00:08:50,mem=1063688K,energy_used=0
+Partition:     cpu-large
+QOS:           inferno
+Nodes:         atl1-1-03-004-19-1
+---------------------------------------
