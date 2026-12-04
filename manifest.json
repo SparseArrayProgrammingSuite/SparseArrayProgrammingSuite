@@ -12897,57 +12897,57 @@
   "cp_als_frostt_reference.chicago_crime_comm": {
     "digest": "3780928bf930e2517140ebe4325cac11d4c59b9fe7e54fd3cf3365dc547604a4",
     "file": "src/saps/benchmarks/cp_als.py",
-    "freshness": "59d838cf11b692eb878838058f828549223319770f7a3e61aa7fb0019beb9986"
+    "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e"
   },
   "cp_als_frostt_reference.chicago_crime_geo": {
     "digest": "65f606695332182cb500747bf3c3713100c7f0479e2b794fafdb80043d47e7b6",
     "file": "src/saps/benchmarks/cp_als.py",
-    "freshness": "59d838cf11b692eb878838058f828549223319770f7a3e61aa7fb0019beb9986"
+    "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e"
   },
   "cp_als_frostt_reference.fb_m": {
     "digest": "1cad897d4d35375ea4f13631bb895907bd11f09a6308d5a2031f6b25f7ef14e1",
     "file": "src/saps/benchmarks/cp_als.py",
-    "freshness": "59d838cf11b692eb878838058f828549223319770f7a3e61aa7fb0019beb9986"
+    "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e"
   },
   "cp_als_frostt_reference.matmul_2_2_2": {
     "digest": "a67b31890efda9362a95cbfeb523f6499eb7e11e8f2d38f24472f32ba9663c0e",
     "file": "src/saps/benchmarks/cp_als.py",
-    "freshness": "59d838cf11b692eb878838058f828549223319770f7a3e61aa7fb0019beb9986"
+    "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e"
   },
   "cp_als_frostt_reference.matmul_3_3_3": {
     "digest": "f32ec65ef80bbd5978b94cbe200e66492438731e3c9ce3864b791497419ca1a7",
     "file": "src/saps/benchmarks/cp_als.py",
-    "freshness": "59d838cf11b692eb878838058f828549223319770f7a3e61aa7fb0019beb9986"
+    "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e"
   },
   "cp_als_frostt_reference.matmul_4_3_2": {
     "digest": "97b28d15ecf2ec5b4459617ecd67277dd11cfc77baa83f728dbda367e7eb6a30",
     "file": "src/saps/benchmarks/cp_als.py",
-    "freshness": "59d838cf11b692eb878838058f828549223319770f7a3e61aa7fb0019beb9986"
+    "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e"
   },
   "cp_als_frostt_reference.matmul_4_4_3": {
     "digest": "afeb1505acbff10a9d481bb8f5413673856bef1e9d4054475cfad1d40506f618",
     "file": "src/saps/benchmarks/cp_als.py",
-    "freshness": "59d838cf11b692eb878838058f828549223319770f7a3e61aa7fb0019beb9986"
+    "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e"
   },
   "cp_als_frostt_reference.matmul_4_4_4": {
     "digest": "642bc2a5d774d791d6ede9a1c4a4e7e3a4521c3e107f8894427482d02e14d701",
     "file": "src/saps/benchmarks/cp_als.py",
-    "freshness": "59d838cf11b692eb878838058f828549223319770f7a3e61aa7fb0019beb9986"
+    "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e"
   },
   "cp_als_frostt_reference.matmul_5_5_5": {
     "digest": "d03cd17ccfcdd3db87640905cef59d18176736c2a741ced06f1c53772bd40b04",
     "file": "src/saps/benchmarks/cp_als.py",
-    "freshness": "59d838cf11b692eb878838058f828549223319770f7a3e61aa7fb0019beb9986"
+    "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e"
   },
   "cp_als_frostt_reference.matmul_6_3_3": {
     "digest": "683d438fa5d97ba51d918eadc218c86e7b32115d3eb4c0a640bbbe879f63613a",
     "file": "src/saps/benchmarks/cp_als.py",
-    "freshness": "59d838cf11b692eb878838058f828549223319770f7a3e61aa7fb0019beb9986"
+    "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e"
   },
   "cp_als_frostt_reference.uber_pickups": {
     "digest": "6b0f88b2ec058fd4e1a22ad8b801bcee1742e3458bfce0ab51a1c3caa598ccb6",
     "file": "src/saps/benchmarks/cp_als.py",
-    "freshness": "59d838cf11b692eb878838058f828549223319770f7a3e61aa7fb0019beb9986"
+    "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e"
   },
   "elementwise_multiplication_dense.large": {
     "digest": "469838e24a8bef1f0ad33762d3d6b2cdde0f0524f0b2fd9428acd8b9cb31b64e",
@@ -13712,52 +13712,52 @@
   "frostt_tensor.amazon_reviews": {
     "digest": "6bd503eaa40e555593307702fcabf398f26c2638e2771aa49efc68bf48fa9261",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.chicago_crime_comm": {
     "digest": "e6a3f6e867d2fcab3f220f6b9ab9dbc0bbdbf8c5b2699378246cf3cb2baf3b91",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.chicago_crime_geo": {
     "digest": "7ecdb069f6c11c442c9a8ba1ef82b790bdb05ef46b298eb5068ab39943fd1a45",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.darpa": {
     "digest": "359b57cd38c70510c13d7a4a5da8e5aff14ab566efdfaa089223ec2f07e24129",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.delicious_3d": {
     "digest": "19e756caaf9cc4c0d4cab8d7ff643566fe4ddaedf107a14dd897199482ae2155",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.delicious_4d": {
     "digest": "86459f9c4440ba7791e6db98a5d2b2beb4bc5f59ada3ab325ea7cd29bbe857e4",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.enron": {
     "digest": "ea562764e648734529ab95fd3d1ae9cecd099b8744ccd1b974dbcc239c3ce3d5",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.fb_m": {
     "digest": "ff9ebdfcb084827526cb1869e8656436ec29ef275569010f14b4e14b9e01ca91",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.flickr_3d": {
     "digest": "247ea5d05bd9d21a789f18929bab34906042e12b35c17a664477a1a3ce8a8bb6",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.flickr_4d": {
     "digest": "a933f7508514d6927f563c99a4969b50a6aa15068bae2dc233453c387c4125a8",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.lanl2": {
     "digest": "46f893fa7f217b1dd29356224b0a3373f3a48ed78b704e500cfcaa69e591ad31",
@@ -13767,77 +13767,77 @@
   "frostt_tensor.lbnl_network": {
     "digest": "0d9c6a0ea4737bc8822b202f84b80e69d22acf9a16abc3a15fa7a055b6f87a86",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.matmul_2_2_2": {
     "digest": "99c1dd18bd664decc1aed0fad6b56c6b60a1683ef6570a73d5f4b7b93649ad45",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.matmul_3_3_3": {
     "digest": "cfc09728a1562a56d41d345e45698207c73a29ed4dc17a3f2e548b559bcc67d7",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.matmul_4_3_2": {
     "digest": "a4e268cd53361eea5721e395a2887a275ccc65b52556c0f8c3f8ffa377b68ec4",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.matmul_4_4_3": {
     "digest": "871fe3a2a662e000e576c55a0e015a46082bca12882372958a9c4daa437d7d05",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.matmul_4_4_4": {
     "digest": "2c5a6e0fbcacc1e29ed82a4773f4820808c063b1cc4b8580a884fae96bf1f7d4",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.matmul_5_5_5": {
     "digest": "59a2d85c9862bec3205abd95ded9afbea1e7ca6f13a0a1bf07427fc173e1b71a",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.matmul_6_3_3": {
     "digest": "2dc89aa06cdb0bb0ea157f022b711beeb1f5e4ff5d2d1c5fcde1d33671387de2",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.nell_1": {
     "digest": "5044aabb4a6d2b00c2418c187e2162d7b5480dd5f601d3f498e41a5ad3fdc94f",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.nell_2": {
     "digest": "be846b25d001e9f96a81e11f1639f077fc606c41d88ebe39da75a19c9cfe9df4",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.nips": {
     "digest": "651ed640ebfd9632660884189e9cbdd79fec0ee67f0d7755e676c8ce2e57042d",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.toy": {
     "digest": "a81bdbaa97e92382ba3bb9bcd45e427bd6cf0ee65c5e483616e0eb49432f1242",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.uber_pickups": {
     "digest": "f0cd61d5f2f048b2e9d71e9a4f82d396d71c65048d1c43ef4c14f739f9e5254e",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.vast_2015_mc1_3d": {
     "digest": "2ca7650e7cbfcd1f51a88c7eba3e96b9e7b3ffd1192df9c8a5f431713ffbeb50",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.vast_2015_mc1_5d": {
     "digest": "7fdbaa7849d5998b71ebe0d676146c0d660be12be16caa20feee10ff0bff2948",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "0d61f2a4d42edbe9774e27e687f47fc861998e95dea3c238264620108330d6d6"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "gcare_graph.aids": {
     "digest": "95ee84a631dad009b5093503f8e3205609cba172d9303e4cd9569a500b47a9c1",

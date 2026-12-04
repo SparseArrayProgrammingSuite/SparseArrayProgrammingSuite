@@ -287,7 +287,6 @@ _TENSORS: list[FROSTTDataset] = [
             " of terms within a 7-word window; each yearly slice is"
             " symmetric."
         ),
-        suites=["shell", "standard-long"],
     ),
     FROSTTDataset(
         "reddit_2015",

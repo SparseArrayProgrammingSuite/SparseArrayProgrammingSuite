@@ -35,11 +35,9 @@ if [[ -n "${SAPS_MEMORY_LIMIT:-}" ]]; then
   memory_limit_args=(--memory-limit "$SAPS_MEMORY_LIMIT")
 fi
 
-# The largest tensors (e.g. FROSTT patents: a 13.5 GB download that becomes a
-# 72 GB cache file) take hours to parse, write, and upload.
 pixi run ./bin/run_benchmark.py \
   --cache-datasets \
-  --process-timeout 21600 \
+  --process-timeout 3600 \
   --chunk-count "${SLURM_ARRAY_TASK_COUNT:-1}" \
   --chunk-index "${SLURM_ARRAY_TASK_ID:-0}" \
   "${memory_limit_args[@]}"

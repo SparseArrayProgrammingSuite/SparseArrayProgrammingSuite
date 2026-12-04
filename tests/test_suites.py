@@ -32,8 +32,8 @@ DELISTED_GENERATORS = {
     "weighted_model_counting_mccomp",
 }
 
-# Datasets de-listed for their data's license from generators that keep others
-# listed.
+# Datasets de-listed for their data's license, or (patents) for being too large
+# to prepare or benchmark, from generators that keep others listed.
 DELISTED_DATASETS = {
     "frostt_tensor": {
         "nell_2",
@@ -51,6 +51,7 @@ DELISTED_DATASETS = {
         "reddit_2015",
         "darpa",
         "amazon_reviews",
+        "patents",
     },
     # The benchmarks built on those FROSTT tensors.
     "cp_als_frostt": {
@@ -69,6 +70,7 @@ DELISTED_DATASETS = {
         "reddit_2015",
         "darpa",
         "amazon_reviews",
+        "patents",
     },
     "hosvd_frostt": {
         "nell_2",
@@ -86,6 +88,7 @@ DELISTED_DATASETS = {
         "reddit_2015",
         "darpa",
         "amazon_reviews",
+        "patents",
     },
     "ogb_graph": {"ogbn-products"},
     "gcn_ogb": {"ogbn-products"},
