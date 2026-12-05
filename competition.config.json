@@ -218,7 +218,7 @@
         "setuptools": "81.0.0"
       },
       "env": {
-        "SAPS_EDITABLE_GIT": "https://github.com/bobbyyyan/scorch.git@b3b5d4b77a3bbdd395b19c289bf181cb3cf7df73"
+        "SAPS_EDITABLE_GIT": "https://github.com/bobbyyyan/scorch.git@6242b656f939fa161a99809ad43cde6a73eb514d"
       },
       "env_nobuild": {
         "SAPS_FRAMEWORK": "frameworks/saps_scorch.py",
