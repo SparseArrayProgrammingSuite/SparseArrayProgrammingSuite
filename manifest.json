@@ -13760,9 +13760,9 @@
     "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.lanl2": {
-    "digest": "46f893fa7f217b1dd29356224b0a3373f3a48ed78b704e500cfcaa69e591ad31",
+    "digest": "4a0a122002933f094c343174f89c8100358be12e26081e97fda97ab9a24d1e9f",
     "file": "src/saps/benchmarks/frostt.py",
-    "freshness": "143e2c67a87807c322a6e7cb56dee66c4b82358db8bdf698e411f782032f86af"
+    "freshness": "458253f1a0a07fc680b3e47a581a510c6035d961f6c96720f78d6611b7256a62"
   },
   "frostt_tensor.lbnl_network": {
     "digest": "0d9c6a0ea4737bc8822b202f84b80e69d22acf9a16abc3a15fa7a055b6f87a86",
