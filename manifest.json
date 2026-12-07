@@ -13864,11 +13864,6 @@
     "file": "src/saps/benchmarks/gcn_backward.py",
     "freshness": "88728ad3669f756ab9fa924c524560ae3c2463dd958e63512531886f60dfdd14"
   },
-  "gcn_backward_ogb_reference.ogbn-products": {
-    "digest": "bf2f2e97be0f979347cc67343e262e7bd1001557fed960569819994f1aef4e11",
-    "file": "src/saps/benchmarks/gcn_backward.py",
-    "freshness": "3e7791f9e72e29bf472b711eb77962a308c6de8bc536cfb25b068db6e0a85518"
-  },
   "gcn_backward_ogb_reference.ogbn-proteins": {
     "digest": "94c5ec338af1e581d63ffffef4df3dd27d7e7716c96e5ba58715567a2b16f131",
     "file": "src/saps/benchmarks/gcn_backward.py",
@@ -13913,11 +13908,6 @@
     "digest": "f6a147bfd09a09cb622714af7d8ac03cdca536df1c9dee0c0da3c87f129d447d",
     "file": "src/saps/benchmarks/gcn.py",
     "freshness": "279ac30c687ee5b0515ebc5e978d78c041c5083fdccbddca1e077d90ee8d2813"
-  },
-  "gcn_ogb_reference.ogbn-products": {
-    "digest": "121dfa169721bd5117b442808a760fb017b875e03ea324ee05ac2abd745f5941",
-    "file": "src/saps/benchmarks/gcn.py",
-    "freshness": "3dee83e98596effd5e84f02d6615305aeb4a454ee29b5c9c790972237825272d"
   },
   "gcn_ogb_reference.ogbn-proteins": {
     "digest": "bba82cc68dd8e57c3ac408ff229d2025e5d438c3bdb1a49f5e7a30bfe4d611ab",
@@ -13978,11 +13968,6 @@
     "digest": "e4fa127e514121e33ddbcea751c1c203b307e8ac24ab8040147134655eee9cc2",
     "file": "src/saps/benchmarks/jl_kmeans.py",
     "freshness": "7b006105f99f9e0e092624de9bb23864a97358ac4c4a02141bf9f6362806e42e"
-  },
-  "jl_kmeans_openml_reference.cifar10": {
-    "digest": "df06d577407ae87048eb5850c2d561dd94b83be972f1c25b0a6ad25f7f790c2e",
-    "file": "src/saps/benchmarks/jl_kmeans.py",
-    "freshness": "4951db1c5a9368dc29c787419344f5fb5bf84f224a38a98654a4fc629e1beb73"
   },
   "jl_kmeans_openml_reference.fashion_mnist": {
     "digest": "85539fd9840b652b84d3a4b34f7aee866f46f00cef1d8857cb9e139fcdc2ebfe",
@@ -29874,11 +29859,6 @@
     "file": "src/saps/benchmarks/ogb.py",
     "freshness": "ccf229878d2b7a7da09ad00c6824b52030d91d1e279e0f0784e0beaa0136685c"
   },
-  "openml_dataset.cifar10": {
-    "digest": "2ee0c75fe90ea3fcbe1e7b036d75d06fa9e584e033fae9886aa4153b5a11a5da",
-    "file": "src/saps/benchmarks/openml.py",
-    "freshness": "729709b90d995f9ada4cee60f3d3412305c28f6b70775506f6b1315b28b03404"
-  },
   "openml_dataset.fashion_mnist": {
     "digest": "4d09b65996b8e875ed0112cb9e0e5baaf16d7273eb81822ca8147ac48a90e438",
     "file": "src/saps/benchmarks/openml.py",
@@ -30229,11 +30209,6 @@
     "file": "src/saps/benchmarks/particle_simulation.py",
     "freshness": "0574057a9f7460d758ad830b6441f04d034a45325970947415c22883cb842b5f"
   },
-  "particle_simulation_nemo_reference.dubinski_m31": {
-    "digest": "8e472a4b75c5f3681b0470456e234a5b221ad0bdc5877b339ef4ea126c5cbd1b",
-    "file": "src/saps/benchmarks/particle_simulation.py",
-    "freshness": "da7dffee8ce0813dfe03c474d406495ae06cec2418d0430ec13e7822b52c6d58"
-  },
   "particle_simulation_nemo_reference.mw_m31": {
     "digest": "b417de46c90b422cac87c9e17cb3b68ad9bc9f7af4c3d4801f9f8b8d1afe5de3",
     "file": "src/saps/benchmarks/particle_simulation.py",
@@ -30399,11 +30374,6 @@
     "file": "src/saps/benchmarks/simhash_ann.py",
     "freshness": "5fcebe901bc6816c6f95613f7468231a17f5ed14b6e97f33e64ea77e15761d72"
   },
-  "simhash_ann_openml_dense_reference.cifar10": {
-    "digest": "ec2712dad6107a785ed045610facbf6b1ca905e44c163ff2776424e2cff55bf3",
-    "file": "src/saps/benchmarks/simhash_ann.py",
-    "freshness": "920ab1bee232467040bb310e5622bf94c9b33a18518c644eda43c89c07acf5c4"
-  },
   "simhash_ann_openml_dense_reference.fashion_mnist": {
     "digest": "8d0f2afb27f3263a65530f74a619620d2aad71004387510ab6981499f4a30d2f",
     "file": "src/saps/benchmarks/simhash_ann.py",
@@ -30413,11 +30383,6 @@
     "digest": "5926d233258d846be6dc9f6c89289f5051447d16de4c10099e24e35518b156be",
     "file": "src/saps/benchmarks/simhash_ann.py",
     "freshness": "28ad48d7570cb99711e1f367ba6fa6518ee430058aa653e465695f3714489fea"
-  },
-  "simhash_ann_openml_sparse_reference.cifar10": {
-    "digest": "a04b5f005721fc79c40dc3b79f7d24c44489272ad1e77d34bfcb70b5d541dcd4",
-    "file": "src/saps/benchmarks/simhash_ann.py",
-    "freshness": "920ab1bee232467040bb310e5622bf94c9b33a18518c644eda43c89c07acf5c4"
   },
   "simhash_ann_openml_sparse_reference.fashion_mnist": {
     "digest": "bb4a072435c6c5440d30d835d4ab3a9aec7ead4561bc9507eb841e2a68ddd164",
