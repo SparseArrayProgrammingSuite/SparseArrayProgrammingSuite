@@ -6,7 +6,7 @@
           "datasets": [
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "100x100",
               "statistics": [
                 "feature-hypersparse",
@@ -24,7 +24,7 @@
           "datasets": [
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "Orr-Som",
               "statistics": [
                 "feature-dense",
@@ -34,7 +34,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "beam",
               "statistics": [
                 "feature-linalg-ops",
@@ -43,7 +43,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "build",
               "statistics": [
                 "feature-linalg-ops",
@@ -52,7 +52,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "eady",
               "statistics": [
                 "feature-dense",
@@ -62,7 +62,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "fom",
               "statistics": [
                 "feature-hypersparse",
@@ -72,7 +72,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "heat-cont",
               "statistics": [
                 "feature-hypersparse",
@@ -82,7 +82,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "iss",
               "statistics": [
                 "feature-hypersparse",
@@ -92,7 +92,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "pde",
               "statistics": [
                 "feature-linalg-ops",
@@ -101,6 +101,21 @@
             }
           ],
           "name": "ode_slicot",
+          "statistics": []
+        },
+        {
+          "datasets": [
+            {
+              "file": "src/saps/benchmarks/ode.py",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
+              "name": "ww_36_pmec_36",
+              "statistics": [
+                "feature-linalg-ops",
+                "feature-shape-ops"
+              ]
+            }
+          ],
+          "name": "ode_suitesparse",
           "statistics": []
         }
       ],
@@ -18140,7 +18155,7 @@
           "datasets": [
             {
               "file": "src/saps/benchmarks/cp_als.py",
-              "freshness": "54db42f126f20f2905ead5322697ee647c0b26e140dc426185f733c99a0fca58",
+              "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e",
               "name": "matmul_2_2_2",
               "statistics": [
                 "feature-fancy-ops",
@@ -18152,7 +18167,7 @@
             },
             {
               "file": "src/saps/benchmarks/cp_als.py",
-              "freshness": "54db42f126f20f2905ead5322697ee647c0b26e140dc426185f733c99a0fca58",
+              "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e",
               "name": "matmul_3_3_3",
               "statistics": [
                 "feature-fancy-ops",
@@ -18164,7 +18179,7 @@
             },
             {
               "file": "src/saps/benchmarks/cp_als.py",
-              "freshness": "54db42f126f20f2905ead5322697ee647c0b26e140dc426185f733c99a0fca58",
+              "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e",
               "name": "matmul_4_3_2",
               "statistics": [
                 "feature-fancy-ops",
@@ -18176,7 +18191,7 @@
             },
             {
               "file": "src/saps/benchmarks/cp_als.py",
-              "freshness": "54db42f126f20f2905ead5322697ee647c0b26e140dc426185f733c99a0fca58",
+              "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e",
               "name": "matmul_4_4_3",
               "statistics": [
                 "feature-fancy-ops",
@@ -18188,7 +18203,7 @@
             },
             {
               "file": "src/saps/benchmarks/cp_als.py",
-              "freshness": "54db42f126f20f2905ead5322697ee647c0b26e140dc426185f733c99a0fca58",
+              "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e",
               "name": "matmul_4_4_4",
               "statistics": [
                 "feature-fancy-ops",
@@ -18200,7 +18215,7 @@
             },
             {
               "file": "src/saps/benchmarks/cp_als.py",
-              "freshness": "54db42f126f20f2905ead5322697ee647c0b26e140dc426185f733c99a0fca58",
+              "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e",
               "name": "matmul_5_5_5",
               "statistics": [
                 "feature-fancy-ops",
@@ -18213,7 +18228,7 @@
             },
             {
               "file": "src/saps/benchmarks/cp_als.py",
-              "freshness": "54db42f126f20f2905ead5322697ee647c0b26e140dc426185f733c99a0fca58",
+              "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e",
               "name": "matmul_6_3_3",
               "statistics": [
                 "feature-fancy-ops",
@@ -18237,7 +18252,7 @@
           "datasets": [
             {
               "file": "src/saps/benchmarks/cp_als.py",
-              "freshness": "54db42f126f20f2905ead5322697ee647c0b26e140dc426185f733c99a0fca58",
+              "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e",
               "name": "chicago_crime_comm",
               "statistics": [
                 "feature-fancy-ops",
@@ -18250,34 +18265,7 @@
             },
             {
               "file": "src/saps/benchmarks/cp_als.py",
-              "freshness": "54db42f126f20f2905ead5322697ee647c0b26e140dc426185f733c99a0fca58",
-              "name": "nips",
-              "statistics": [
-                "feature-fancy-ops",
-                "feature-hypersparse",
-                "feature-large-query",
-                "feature-linalg-ops",
-                "feature-shape-ops",
-                "feature-tensor",
-                "feature-transcendental-ops"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/cp_als.py",
-              "freshness": "54db42f126f20f2905ead5322697ee647c0b26e140dc426185f733c99a0fca58",
-              "name": "toy",
-              "statistics": [
-                "feature-fancy-ops",
-                "feature-large-query",
-                "feature-linalg-ops",
-                "feature-shape-ops",
-                "feature-tensor",
-                "feature-transcendental-ops"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/cp_als.py",
-              "freshness": "54db42f126f20f2905ead5322697ee647c0b26e140dc426185f733c99a0fca58",
+              "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e",
               "name": "uber_pickups",
               "statistics": [
                 "feature-fancy-ops",
@@ -18303,7 +18291,7 @@
           "datasets": [
             {
               "file": "src/saps/benchmarks/cp_als.py",
-              "freshness": "54db42f126f20f2905ead5322697ee647c0b26e140dc426185f733c99a0fca58",
+              "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e",
               "name": "chicago_crime_geo",
               "statistics": [
                 "feature-fancy-ops",
@@ -18432,6 +18420,38 @@
             }
           ],
           "name": "dae_bdf_slicot",
+          "statistics": []
+        },
+        {
+          "datasets": [
+            {
+              "file": "src/saps/benchmarks/dae_bdf.py",
+              "freshness": "2c0113b9d80db0f584e70400ab6f60ee258524f62d15376eb90d6aa685dc4c01",
+              "name": "ABACUS_shell_ud",
+              "statistics": [
+                "feature-dynamic-sparsity",
+                "feature-fancy-ops",
+                "feature-hypersparse",
+                "feature-index-ops",
+                "feature-linalg-ops",
+                "feature-shape-ops"
+              ]
+            },
+            {
+              "file": "src/saps/benchmarks/dae_bdf.py",
+              "freshness": "2c0113b9d80db0f584e70400ab6f60ee258524f62d15376eb90d6aa685dc4c01",
+              "name": "rail_20209",
+              "statistics": [
+                "feature-dynamic-sparsity",
+                "feature-fancy-ops",
+                "feature-hypersparse",
+                "feature-index-ops",
+                "feature-linalg-ops",
+                "feature-shape-ops"
+              ]
+            }
+          ],
+          "name": "dae_bdf_suitesparse",
           "statistics": []
         }
       ],
@@ -19801,7 +19821,7 @@
           "datasets": [
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "100x100",
               "statistics": [
                 "feature-hypersparse",
@@ -19819,7 +19839,7 @@
           "datasets": [
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "Orr-Som",
               "statistics": [
                 "feature-dense",
@@ -19829,7 +19849,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "beam",
               "statistics": [
                 "feature-linalg-ops",
@@ -19838,7 +19858,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "build",
               "statistics": [
                 "feature-linalg-ops",
@@ -19847,7 +19867,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "eady",
               "statistics": [
                 "feature-dense",
@@ -19857,7 +19877,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "fom",
               "statistics": [
                 "feature-hypersparse",
@@ -19867,7 +19887,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "heat-cont",
               "statistics": [
                 "feature-hypersparse",
@@ -19877,7 +19897,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "iss",
               "statistics": [
                 "feature-hypersparse",
@@ -19887,7 +19907,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "pde",
               "statistics": [
                 "feature-linalg-ops",
@@ -19896,6 +19916,21 @@
             }
           ],
           "name": "ode_slicot",
+          "statistics": []
+        },
+        {
+          "datasets": [
+            {
+              "file": "src/saps/benchmarks/ode.py",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
+              "name": "ww_36_pmec_36",
+              "statistics": [
+                "feature-linalg-ops",
+                "feature-shape-ops"
+              ]
+            }
+          ],
+          "name": "ode_suitesparse",
           "statistics": []
         }
       ],
@@ -20010,16 +20045,6 @@
               "file": "src/saps/benchmarks/gcn.py",
               "freshness": "279ac30c687ee5b0515ebc5e978d78c041c5083fdccbddca1e077d90ee8d2813",
               "name": "ogbn-arxiv",
-              "statistics": [
-                "feature-fancy-ops",
-                "feature-hypersparse",
-                "feature-linalg-ops"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/gcn.py",
-              "freshness": "279ac30c687ee5b0515ebc5e978d78c041c5083fdccbddca1e077d90ee8d2813",
-              "name": "ogbn-products",
               "statistics": [
                 "feature-fancy-ops",
                 "feature-hypersparse",
@@ -22202,7 +22227,7 @@
           "datasets": [
             {
               "file": "src/saps/benchmarks/hosvd.py",
-              "freshness": "d37bc0f66f9ea265bf64ddad471cbed63a815a48fd2e3a61b68c5b836bb53b3a",
+              "freshness": "b3f70240441a8cae9bc59afe2641d00aa9d926bec936b8147550f9492a713c91",
               "name": "matmul_2_2_2",
               "statistics": [
                 "feature-fancy-ops",
@@ -22215,7 +22240,7 @@
             },
             {
               "file": "src/saps/benchmarks/hosvd.py",
-              "freshness": "d37bc0f66f9ea265bf64ddad471cbed63a815a48fd2e3a61b68c5b836bb53b3a",
+              "freshness": "b3f70240441a8cae9bc59afe2641d00aa9d926bec936b8147550f9492a713c91",
               "name": "matmul_3_3_3",
               "statistics": [
                 "feature-fancy-ops",
@@ -22228,7 +22253,7 @@
             },
             {
               "file": "src/saps/benchmarks/hosvd.py",
-              "freshness": "d37bc0f66f9ea265bf64ddad471cbed63a815a48fd2e3a61b68c5b836bb53b3a",
+              "freshness": "b3f70240441a8cae9bc59afe2641d00aa9d926bec936b8147550f9492a713c91",
               "name": "matmul_4_3_2",
               "statistics": [
                 "feature-fancy-ops",
@@ -22241,7 +22266,7 @@
             },
             {
               "file": "src/saps/benchmarks/hosvd.py",
-              "freshness": "d37bc0f66f9ea265bf64ddad471cbed63a815a48fd2e3a61b68c5b836bb53b3a",
+              "freshness": "b3f70240441a8cae9bc59afe2641d00aa9d926bec936b8147550f9492a713c91",
               "name": "matmul_4_4_3",
               "statistics": [
                 "feature-fancy-ops",
@@ -22254,7 +22279,7 @@
             },
             {
               "file": "src/saps/benchmarks/hosvd.py",
-              "freshness": "d37bc0f66f9ea265bf64ddad471cbed63a815a48fd2e3a61b68c5b836bb53b3a",
+              "freshness": "b3f70240441a8cae9bc59afe2641d00aa9d926bec936b8147550f9492a713c91",
               "name": "matmul_4_4_4",
               "statistics": [
                 "feature-fancy-ops",
@@ -22267,7 +22292,7 @@
             },
             {
               "file": "src/saps/benchmarks/hosvd.py",
-              "freshness": "d37bc0f66f9ea265bf64ddad471cbed63a815a48fd2e3a61b68c5b836bb53b3a",
+              "freshness": "b3f70240441a8cae9bc59afe2641d00aa9d926bec936b8147550f9492a713c91",
               "name": "matmul_5_5_5",
               "statistics": [
                 "feature-fancy-ops",
@@ -22281,7 +22306,7 @@
             },
             {
               "file": "src/saps/benchmarks/hosvd.py",
-              "freshness": "d37bc0f66f9ea265bf64ddad471cbed63a815a48fd2e3a61b68c5b836bb53b3a",
+              "freshness": "b3f70240441a8cae9bc59afe2641d00aa9d926bec936b8147550f9492a713c91",
               "name": "matmul_6_3_3",
               "statistics": [
                 "feature-fancy-ops",
@@ -22298,31 +22323,6 @@
         }
       ],
       "name": "hosvd_3d",
-      "statistics": []
-    },
-    {
-      "generators": [
-        {
-          "datasets": [
-            {
-              "file": "src/saps/benchmarks/hosvd.py",
-              "freshness": "d37bc0f66f9ea265bf64ddad471cbed63a815a48fd2e3a61b68c5b836bb53b3a",
-              "name": "toy",
-              "statistics": [
-                "feature-fancy-ops",
-                "feature-index-ops",
-                "feature-large-query",
-                "feature-linalg-ops",
-                "feature-shape-ops",
-                "feature-tensor"
-              ]
-            }
-          ],
-          "name": "hosvd_frostt",
-          "statistics": []
-        }
-      ],
-      "name": "hosvd_4d",
       "statistics": []
     },
     {
@@ -23448,8 +23448,8 @@
           "datasets": [
             {
               "file": "src/saps/benchmarks/jl_kmeans.py",
-              "freshness": "4951db1c5a9368dc29c787419344f5fb5bf84f224a38a98654a4fc629e1beb73",
-              "name": "cifar10",
+              "freshness": "5a3fd28470f9ffef240fcc6c9911d94cad44b8e452bca422b72e92d9650e776f",
+              "name": "fashion_mnist",
               "statistics": [
                 "feature-dense",
                 "feature-fancy-ops",
@@ -23462,7 +23462,7 @@
             },
             {
               "file": "src/saps/benchmarks/jl_kmeans.py",
-              "freshness": "7b006105f99f9e0e092624de9bb23864a97358ac4c4a02141bf9f6362806e42e",
+              "freshness": "5a3fd28470f9ffef240fcc6c9911d94cad44b8e452bca422b72e92d9650e776f",
               "name": "mnist",
               "statistics": [
                 "feature-dense",
@@ -24007,7 +24007,7 @@
           "datasets": [
             {
               "file": "src/saps/benchmarks/lth_conv2.py",
-              "freshness": "36ff3a3539e486ef0cc43593211736bbf8de7fb0efd427577ac7b726512d126a",
+              "freshness": "bd17597c7c07218a8d059d96df55dfe5eecd6c0d3d1e9d01c29e75c0663e8e7a",
               "name": "pruned",
               "statistics": [
                 "feature-dense",
@@ -24079,87 +24079,15 @@
         {
           "datasets": [
             {
-              "file": "src/saps/benchmarks/model_counting.py",
-              "freshness": "c6f3741b2817f5d51ece96f6a9e0f6d74bfa29209d94775b5fe2868e0c37f871",
-              "name": "Track1_MC/random_mc_1",
-              "statistics": [
-                "feature-dense"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/model_counting.py",
-              "freshness": "c6f3741b2817f5d51ece96f6a9e0f6d74bfa29209d94775b5fe2868e0c37f871",
-              "name": "Track1_MC/random_mc_10",
-              "statistics": [
-                "feature-dense"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/model_counting.py",
-              "freshness": "c6f3741b2817f5d51ece96f6a9e0f6d74bfa29209d94775b5fe2868e0c37f871",
-              "name": "Track1_MC/random_mc_2",
-              "statistics": [
-                "feature-dense"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/model_counting.py",
-              "freshness": "c6f3741b2817f5d51ece96f6a9e0f6d74bfa29209d94775b5fe2868e0c37f871",
-              "name": "Track1_MC/random_mc_3",
-              "statistics": [
-                "feature-dense"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/model_counting.py",
-              "freshness": "c6f3741b2817f5d51ece96f6a9e0f6d74bfa29209d94775b5fe2868e0c37f871",
-              "name": "Track1_MC/random_mc_4",
-              "statistics": [
-                "feature-dense"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/model_counting.py",
-              "freshness": "c6f3741b2817f5d51ece96f6a9e0f6d74bfa29209d94775b5fe2868e0c37f871",
-              "name": "Track1_MC/random_mc_5",
-              "statistics": [
-                "feature-dense"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/model_counting.py",
-              "freshness": "c6f3741b2817f5d51ece96f6a9e0f6d74bfa29209d94775b5fe2868e0c37f871",
-              "name": "Track1_MC/random_mc_6",
-              "statistics": [
-                "feature-dense"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/model_counting.py",
-              "freshness": "c6f3741b2817f5d51ece96f6a9e0f6d74bfa29209d94775b5fe2868e0c37f871",
-              "name": "Track1_MC/random_mc_7",
-              "statistics": [
-                "feature-dense"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/model_counting.py",
-              "freshness": "c6f3741b2817f5d51ece96f6a9e0f6d74bfa29209d94775b5fe2868e0c37f871",
-              "name": "Track1_MC/random_mc_8",
-              "statistics": [
-                "feature-dense"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/model_counting.py",
-              "freshness": "c6f3741b2817f5d51ece96f6a9e0f6d74bfa29209d94775b5fe2868e0c37f871",
-              "name": "Track1_MC/random_mc_9",
+              "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+              "freshness": "1c66657149fe289f41acd5043e83a671ebc56f0274c4bbd7e54b0b21feee9dfa",
+              "name": "MC2024_Track1_Set6_Pehousek_2024-02-16/plain/m3_d5_n24_jdp_0",
               "statistics": [
                 "feature-dense"
               ]
             }
           ],
-          "name": "model_counting_mccomp",
+          "name": "model_counting_mccomp_pool",
           "statistics": []
         }
       ],
@@ -24173,41 +24101,45 @@
             {
               "file": "src/saps/benchmarks/mri_masked_edge_detection.py",
               "freshness": "6916ff3c63ce823fa7935982ecff1e1d5d26c81669fdeb2e436f49e319e7ef37",
-              "name": "yes/Y157",
+              "name": "IXI002-Guys-0828-T1",
               "statistics": [
                 "feature-dense",
-                "feature-fancy-ops"
+                "feature-fancy-ops",
+                "feature-tensor"
               ]
             },
             {
               "file": "src/saps/benchmarks/mri_masked_edge_detection.py",
               "freshness": "6916ff3c63ce823fa7935982ecff1e1d5d26c81669fdeb2e436f49e319e7ef37",
-              "name": "yes/Y180",
+              "name": "IXI012-HH-1211-T2",
               "statistics": [
                 "feature-dense",
-                "feature-fancy-ops"
+                "feature-fancy-ops",
+                "feature-tensor"
               ]
             },
             {
               "file": "src/saps/benchmarks/mri_masked_edge_detection.py",
               "freshness": "6916ff3c63ce823fa7935982ecff1e1d5d26c81669fdeb2e436f49e319e7ef37",
-              "name": "yes/Y194",
+              "name": "IXI035-IOP-0873-PD",
               "statistics": [
                 "feature-dense",
-                "feature-fancy-ops"
+                "feature-fancy-ops",
+                "feature-tensor"
               ]
             },
             {
               "file": "src/saps/benchmarks/mri_masked_edge_detection.py",
               "freshness": "6916ff3c63ce823fa7935982ecff1e1d5d26c81669fdeb2e436f49e319e7ef37",
-              "name": "yes/Y6",
+              "name": "IXI035-IOP-0873-T1",
               "statistics": [
                 "feature-dense",
-                "feature-fancy-ops"
+                "feature-fancy-ops",
+                "feature-tensor"
               ]
             }
           ],
-          "name": "mri_masked_edge_detection_kaggle",
+          "name": "mri_masked_edge_detection_ixi",
           "statistics": []
         }
       ],
@@ -24221,45 +24153,49 @@
             {
               "file": "src/saps/benchmarks/mri_sobel_edge_detection.py",
               "freshness": "8a933af8174ad9da08ede93e3c8327fd455ff77c0180dc00a3b9012918dd7bb9",
-              "name": "yes/Y157",
+              "name": "IXI002-Guys-0828-T1",
               "statistics": [
                 "feature-fancy-ops",
                 "feature-hypersparse",
-                "feature-linalg-ops"
+                "feature-linalg-ops",
+                "feature-tensor"
               ]
             },
             {
               "file": "src/saps/benchmarks/mri_sobel_edge_detection.py",
               "freshness": "8a933af8174ad9da08ede93e3c8327fd455ff77c0180dc00a3b9012918dd7bb9",
-              "name": "yes/Y180",
+              "name": "IXI012-HH-1211-T2",
               "statistics": [
                 "feature-fancy-ops",
                 "feature-hypersparse",
-                "feature-linalg-ops"
+                "feature-linalg-ops",
+                "feature-tensor"
               ]
             },
             {
               "file": "src/saps/benchmarks/mri_sobel_edge_detection.py",
               "freshness": "8a933af8174ad9da08ede93e3c8327fd455ff77c0180dc00a3b9012918dd7bb9",
-              "name": "yes/Y194",
+              "name": "IXI035-IOP-0873-PD",
               "statistics": [
                 "feature-fancy-ops",
                 "feature-hypersparse",
-                "feature-linalg-ops"
+                "feature-linalg-ops",
+                "feature-tensor"
               ]
             },
             {
               "file": "src/saps/benchmarks/mri_sobel_edge_detection.py",
               "freshness": "8a933af8174ad9da08ede93e3c8327fd455ff77c0180dc00a3b9012918dd7bb9",
-              "name": "yes/Y6",
+              "name": "IXI035-IOP-0873-T1",
               "statistics": [
                 "feature-fancy-ops",
                 "feature-hypersparse",
-                "feature-linalg-ops"
+                "feature-linalg-ops",
+                "feature-tensor"
               ]
             }
           ],
-          "name": "mri_sobel_edge_detection_kaggle",
+          "name": "mri_sobel_edge_detection_ixi",
           "statistics": []
         }
       ],
@@ -24968,7 +24904,7 @@
             {
               "file": "src/saps/benchmarks/particle_simulation.py",
               "freshness": "0574057a9f7460d758ad830b6441f04d034a45325970947415c22883cb842b5f",
-              "name": "seq_eth",
+              "name": "LargeView_zoom_O",
               "statistics": [
                 "feature-dynamic-sparsity",
                 "feature-fancy-ops",
@@ -24983,7 +24919,7 @@
             {
               "file": "src/saps/benchmarks/particle_simulation.py",
               "freshness": "0574057a9f7460d758ad830b6441f04d034a45325970947415c22883cb842b5f",
-              "name": "seq_hotel",
+              "name": "TopView_2B",
               "statistics": [
                 "feature-dynamic-sparsity",
                 "feature-fancy-ops",
@@ -24996,14 +24932,14 @@
               ]
             }
           ],
-          "name": "particle_simulation_ewap",
+          "name": "particle_simulation_lyon",
           "statistics": []
         },
         {
           "datasets": [
             {
               "file": "src/saps/benchmarks/particle_simulation.py",
-              "freshness": "da7dffee8ce0813dfe03c474d406495ae06cec2418d0430ec13e7822b52c6d58",
+              "freshness": "0574057a9f7460d758ad830b6441f04d034a45325970947415c22883cb842b5f",
               "name": "plummer_1024",
               "statistics": [
                 "feature-dynamic-sparsity",
@@ -25018,7 +24954,7 @@
             },
             {
               "file": "src/saps/benchmarks/particle_simulation.py",
-              "freshness": "da7dffee8ce0813dfe03c474d406495ae06cec2418d0430ec13e7822b52c6d58",
+              "freshness": "0574057a9f7460d758ad830b6441f04d034a45325970947415c22883cb842b5f",
               "name": "plummer_128",
               "statistics": [
                 "feature-dynamic-sparsity",
@@ -25045,7 +24981,7 @@
           "datasets": [
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "100x100",
               "statistics": [
                 "feature-hypersparse",
@@ -25063,16 +24999,7 @@
           "datasets": [
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
-              "name": "CDplayer",
-              "statistics": [
-                "feature-linalg-ops",
-                "feature-shape-ops"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "Orr-Som",
               "statistics": [
                 "feature-dense",
@@ -25082,7 +25009,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "beam",
               "statistics": [
                 "feature-linalg-ops",
@@ -25091,7 +25018,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "build",
               "statistics": [
                 "feature-linalg-ops",
@@ -25100,7 +25027,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "eady",
               "statistics": [
                 "feature-dense",
@@ -25110,7 +25037,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "fom",
               "statistics": [
                 "feature-hypersparse",
@@ -25120,7 +25047,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "heat-cont",
               "statistics": [
                 "feature-hypersparse",
@@ -25130,7 +25057,7 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "iss",
               "statistics": [
                 "feature-hypersparse",
@@ -25140,17 +25067,8 @@
             },
             {
               "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
               "name": "pde",
-              "statistics": [
-                "feature-linalg-ops",
-                "feature-shape-ops"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/ode.py",
-              "freshness": "37879017afa74a7dc15d1617e0e8e6788ae6d5dec7ce8e9117f6d6ac95d70cbf",
-              "name": "random",
               "statistics": [
                 "feature-linalg-ops",
                 "feature-shape-ops"
@@ -25158,6 +25076,21 @@
             }
           ],
           "name": "ode_slicot",
+          "statistics": []
+        },
+        {
+          "datasets": [
+            {
+              "file": "src/saps/benchmarks/ode.py",
+              "freshness": "94a50da1ba5c4a400aec0466b49223488e40e528015b384067c33b886e6060fa",
+              "name": "ww_36_pmec_36",
+              "statistics": [
+                "feature-linalg-ops",
+                "feature-shape-ops"
+              ]
+            }
+          ],
+          "name": "ode_suitesparse",
           "statistics": []
         }
       ],
@@ -25272,7 +25205,7 @@
           "datasets": [
             {
               "file": "src/saps/benchmarks/simhash_ann.py",
-              "freshness": "5fcebe901bc6816c6f95613f7468231a17f5ed14b6e97f33e64ea77e15761d72",
+              "freshness": "28ad48d7570cb99711e1f367ba6fa6518ee430058aa653e465695f3714489fea",
               "name": "mnist",
               "statistics": [
                 "feature-dynamic-sparsity",
@@ -25294,7 +25227,7 @@
           "datasets": [
             {
               "file": "src/saps/benchmarks/simhash_ann.py",
-              "freshness": "5fcebe901bc6816c6f95613f7468231a17f5ed14b6e97f33e64ea77e15761d72",
+              "freshness": "28ad48d7570cb99711e1f367ba6fa6518ee430058aa653e465695f3714489fea",
               "name": "mnist",
               "statistics": [
                 "feature-dynamic-sparsity",
@@ -30211,107 +30144,18 @@
         {
           "datasets": [
             {
-              "file": "src/saps/benchmarks/weighted_model_counting.py",
-              "freshness": "0b6dd8f42c2a215cb261d8469f760ee30eb41b7090ed49064e7df02860a81f26",
-              "name": "Track4_PWMC/random_pwmc_1",
+              "file": "src/saps/benchmarks/mccomp_pool_instance.py",
+              "freshness": "1c66657149fe289f41acd5043e83a671ebc56f0274c4bbd7e54b0b21feee9dfa",
+              "name": "mc2024_track4_182",
               "statistics": [
                 "feature-dense",
-                "feature-large-query",
-                "feature-tensor"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/weighted_model_counting.py",
-              "freshness": "0b6dd8f42c2a215cb261d8469f760ee30eb41b7090ed49064e7df02860a81f26",
-              "name": "Track4_PWMC/random_pwmc_10",
-              "statistics": [
-                "feature-dense",
-                "feature-large-query",
-                "feature-tensor"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/weighted_model_counting.py",
-              "freshness": "0b6dd8f42c2a215cb261d8469f760ee30eb41b7090ed49064e7df02860a81f26",
-              "name": "Track4_PWMC/random_pwmc_2",
-              "statistics": [
-                "feature-dense",
-                "feature-large-query",
-                "feature-tensor"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/weighted_model_counting.py",
-              "freshness": "0b6dd8f42c2a215cb261d8469f760ee30eb41b7090ed49064e7df02860a81f26",
-              "name": "Track4_PWMC/random_pwmc_3",
-              "statistics": [
-                "feature-dense",
-                "feature-large-query",
-                "feature-tensor"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/weighted_model_counting.py",
-              "freshness": "0b6dd8f42c2a215cb261d8469f760ee30eb41b7090ed49064e7df02860a81f26",
-              "name": "Track4_PWMC/random_pwmc_4",
-              "statistics": [
-                "feature-dense",
-                "feature-large-query",
-                "feature-tensor"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/weighted_model_counting.py",
-              "freshness": "0b6dd8f42c2a215cb261d8469f760ee30eb41b7090ed49064e7df02860a81f26",
-              "name": "Track4_PWMC/random_pwmc_5",
-              "statistics": [
-                "feature-dense",
-                "feature-large-query",
-                "feature-tensor"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/weighted_model_counting.py",
-              "freshness": "0b6dd8f42c2a215cb261d8469f760ee30eb41b7090ed49064e7df02860a81f26",
-              "name": "Track4_PWMC/random_pwmc_6",
-              "statistics": [
-                "feature-dense",
-                "feature-large-query",
-                "feature-tensor"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/weighted_model_counting.py",
-              "freshness": "0b6dd8f42c2a215cb261d8469f760ee30eb41b7090ed49064e7df02860a81f26",
-              "name": "Track4_PWMC/random_pwmc_7",
-              "statistics": [
-                "feature-dense",
-                "feature-large-query",
-                "feature-tensor"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/weighted_model_counting.py",
-              "freshness": "0b6dd8f42c2a215cb261d8469f760ee30eb41b7090ed49064e7df02860a81f26",
-              "name": "Track4_PWMC/random_pwmc_8",
-              "statistics": [
-                "feature-dense",
-                "feature-large-query",
-                "feature-tensor"
-              ]
-            },
-            {
-              "file": "src/saps/benchmarks/weighted_model_counting.py",
-              "freshness": "0b6dd8f42c2a215cb261d8469f760ee30eb41b7090ed49064e7df02860a81f26",
-              "name": "Track4_PWMC/random_pwmc_9",
-              "statistics": [
-                "feature-dense",
+                "feature-high-dimensional",
                 "feature-large-query",
                 "feature-tensor"
               ]
             }
           ],
-          "name": "weighted_model_counting_mccomp",
+          "name": "weighted_model_counting_mccomp_pool",
           "statistics": []
         }
       ],

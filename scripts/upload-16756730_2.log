@@ -1,0 +1,72 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-07-2026 11:30:31
+Job ID:    16756735
+User ID:   wahrens6
+Account:   gts-wahrens6-pose
+Job name:  dataset-upload
+Partition: cpu-large
+QOS:       inferno
+---------------------------------------
+ WARN cache for Repodata at /storage/home/hcoda1/7/wahrens6/.cache/rattler/cache/repodata is on a network/parallel filesystem (NFS/SMB/FUSE/BeeGFS/Lustre/GPFS/CephFS), redirected to /tmp/pixi-cache-wahrens6/repodata for this run. Set [cache.repodata] in config.toml or PIXI_CACHE_DIR to override, or [cache.netfs-redirect] = "never" to keep the original path.
+INFO:root:Using SAPS config: {'environment_type': 'existing:same'}
+· Using SAPS config: {'environment_type': 'existing:same'}INFO:root:Using SAPS outputs directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/chunk-2
+
+· Using SAPS outputs directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/chunk-2INFO:root:Using SAPS dataset cache: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/cache
+
+· Using SAPS dataset cache: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/outputs/cacheINFO:root:Using SAPS machine files directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/machine_files/chunk-2
+
+· Using SAPS machine files directory: /storage/scratch1/7/wahrens6/SparseArrayProgrammingSuite/.saps/machine_files/chunk-2INFO:root:Discovering benchmarks
+
+· Discovering benchmarksINFO:root:Benchmarking existing-py_storage_scratch1_7_wahrens6_SparseArrayProgrammingSuite_.pixi_envs_default_bin_python3
+Discovered 1 benchmark entries for caching
+Using process timeout: 3600.0 seconds
+
+· Benchmarking existing-py_storage_scratch1_7_wahrens6_SparseArrayProgrammingSuite_.pixi_envs_default_bin_python3INFO:root:...Benchmark.time_cp_als_frostt_reference_shell
+
+·· ...Benchmark.time_cp_als_frostt_reference_shell                 okINFO:root:============================================ =====
+                  dataset                         
+-------------------------------------------- -----
+    cp_als_frostt_reference.matmul_2_2_2      n/a 
+    cp_als_frostt_reference.matmul_3_3_3      n/a 
+    cp_als_frostt_reference.matmul_4_3_2      n/a 
+    cp_als_frostt_reference.matmul_4_4_3      n/a 
+    cp_als_frostt_reference.matmul_4_4_4      n/a 
+    cp_als_frostt_reference.matmul_5_5_5      n/a 
+    cp_als_frostt_reference.matmul_6_3_3      n/a 
+        cp_als_frostt_reference.fb_m          n/a 
+    cp_als_frostt_reference.uber_pickups      n/a 
+ cp_als_frostt_reference.chicago_crime_comm   n/a 
+ cp_als_frostt_reference.chicago_crime_geo    n/a 
+       cp_als_frostt_reference.lanl2          n/a 
+============================================ =====
+
+·· ============================================ =====
+                     dataset                         
+   -------------------------------------------- -----
+       cp_als_frostt_reference.matmul_2_2_2      n/a 
+       cp_als_frostt_reference.matmul_3_3_3      n/a 
+       cp_als_frostt_reference.matmul_4_3_2      n/a 
+       cp_als_frostt_reference.matmul_4_4_3      n/a 
+       cp_als_frostt_reference.matmul_4_4_4      n/a 
+       cp_als_frostt_reference.matmul_5_5_5      n/a 
+       cp_als_frostt_reference.matmul_6_3_3      n/a 
+           cp_als_frostt_reference.fb_m          n/a 
+       cp_als_frostt_reference.uber_pickups      n/a 
+    cp_als_frostt_reference.chicago_crime_comm   n/a 
+    cp_als_frostt_reference.chicago_crime_geo    n/a 
+          cp_als_frostt_reference.lanl2          n/a 
+   ============================================ =====
+cache summary: selected=1 failed_benchmark_entries=0
+---------------------------------------
+Begin Slurm Epilog: Dec-07-2026 11:45:23
+Job ID:        16756735
+Array Job ID:  16756730_2
+User ID:       wahrens6
+Account:       gts-wahrens6-pose
+Job name:      dataset-upload
+Resources:     cpu=24,mem=720G,node=1
+Rsrc Used:     cput=05:58:00,vmem=0,walltime=00:14:55,mem=5956336K,energy_used=0
+Partition:     cpu-large
+QOS:           inferno
+Nodes:         atl1-1-01-005-31-1
+---------------------------------------

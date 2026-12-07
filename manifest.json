@@ -12909,6 +12909,11 @@
     "file": "src/saps/benchmarks/cp_als.py",
     "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e"
   },
+  "cp_als_frostt_reference.lanl2": {
+    "digest": "7a77e507cc2bc0b64948fe181a0a95d055159038292f6f8b10cc136550da0143",
+    "file": "src/saps/benchmarks/cp_als.py",
+    "freshness": "ca6ee55af484ba5fcd418a09026b940f18abbe46c628ada3ddb3e19796c3838e"
+  },
   "cp_als_frostt_reference.matmul_2_2_2": {
     "digest": "a67b31890efda9362a95cbfeb523f6499eb7e11e8f2d38f24472f32ba9663c0e",
     "file": "src/saps/benchmarks/cp_als.py",
