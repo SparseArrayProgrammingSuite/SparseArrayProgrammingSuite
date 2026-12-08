@@ -608,9 +608,7 @@ class CPALSFROSTTReferenceGenerator(ReferenceGenerator[CPALSFROSTTDataset]):
 
     @property
     def description(self) -> str:
-        return (
-            "Float64 CP-ALS fits for CP-ALS FROSTT, cached apart from its inputs."
-        )
+        return "Float64 CP-ALS fits for CP-ALS FROSTT, cached apart from its inputs."
 
     @property
     def license(self) -> License | None:
@@ -766,14 +764,10 @@ class CPALSBenchmark(Benchmark):
     @property
     def correctness(self) -> str:
         return (
-            "Decompositions are not unique, so we check that the reconstruction error "
-            r"$\|X - Y\|$ is below a tolerance relative to $\|X\|$, without expanding "
-            "the model $Y$, under any floating-point "
-            r"reassociation~\cite[(2.6)]{higham_accuracy_1993}. Synthetic tensors "
-            "are exactly low rank, so the tolerance is absolute. CP-ALS explains "
-            "little of a real FROSTT tensor at the benchmark's rank, so there the "
-            r"fit $1 - \|X - Y\|^2 / \|X\|^2$ must reach 90\% of the fit that "
-            "float64 CP-ALS reaches from the same initial factors."
+            "Decompositions are not unique, so we check that the reconstruction fit "
+            r"$1 - \|X - Y\|^2/\|X\|^2$ is within a constant factor from that of a "
+            "reference run, under any floating-point "
+            r"reassociation~\cite[(2.6)]{higham_accuracy_1993}."
         )
 
     @property
