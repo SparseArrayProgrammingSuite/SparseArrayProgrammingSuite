@@ -587,7 +587,7 @@ class HOSVDFROSTTGenerator(Generator[HOSVDFROSTTDataset]):
                 ("flickr_3d", (5, 5, 5), []),
                 ("delicious_3d", (5, 5, 5), []),
                 ("amazon_reviews", (5, 5, 5), []),
-                ("patents", (5, 5, 5), ["standard"]),
+                ("patents", (5, 5, 5), []),
                 ("reddit_2015", (5, 5, 5), []),
                 ("fb_m", (5, 5, 5), ["standard"]),
                 ("darpa", (5, 5, 5), []),
