@@ -1,7 +1,8 @@
 import gzip
 
-import numpy as np
 import pytest
+
+import numpy as np
 
 from saps.benchmarks.frostt import _TENSORS
 from saps.downloaders.frostt import _RHS_DTYPES, _parse_tns
