@@ -32,16 +32,16 @@ On a Slurm cluster, `scripts/submit-competition.sh` submits the competition as C
 
 ### Configuration File
 
-SAPS config files specify metadata specific to the benchmark run. These files are not complete ASV config files. `bin/run_benchmark.py` translates it into an in-memory ASV config, filling in fields such as `repo`, `benchmark_dir`, and `html_dir` itself. Any ASV fields within the config file are passed through (see the [ASV configuration reference](https://asv.readthedocs.io/en/stable/asv.conf.json.html) for their details).
+SAPS config files specify metadata specific to the benchmark run. These files are not complete ASV config files. `bin/run_benchmark.py` translates it into an in-memory ASV config, filling in fields such as `repo`, `benchmark_dir`, and `html_dir` itself. Any ASV fields within the config file are passed through as is ([ASV configuration reference](https://asv.readthedocs.io/en/stable/asv.conf.json.html)).
 
 SAPS-specific settings:
 
 - **Runner options**: any `bin/run_benchmark.py` option can be set using its name with underscores
 - **Framework variables**, set in `env_nobuild`:
-  - `SAPS_FRAMEWORK`: path to the framework wrapper
-  - `SAPS_REPO_ROOT`: repository root
-  - `SAPS_FRAMEWORK_NAME`: framework name in combined competition results
-  - `SAPS_DEVICE`: `cpu` (default) or `gpu`
+  - _SAPS_FRAMEWORK_: path to the framework wrapper
+  - _SAPS_REPO_ROOT_: repository root
+  - _SAPS_FRAMEWORK_NAME_: framework name 
+  - _SAPS_DEVICE_: `cpu` (default) or `gpu`
 
 ```json
 {
@@ -59,7 +59,7 @@ SAPS-specific settings:
 
 ## Custom Frameworks
 
-To benchmark your own sparse framework, create a framework wrapper that inherits from `saps_framework.Framework`. The runner loads framework wrappers from the `SAPS_FRAMEWORK` entries in the config, so custom frameworks should usually be supplied through the config file.
+To benchmark your own sparse framework, create a framework wrapper that inherits from `saps_framework.Framework`. The runner loads framework wrappers from the _SAPS_FRAMEWORK_ entries in the config, so custom frameworks should usually be supplied through the config file.
 
 ```bash
 pixi run ./bin/run_benchmark.py --config <config.json> --tag suite-test --quick
