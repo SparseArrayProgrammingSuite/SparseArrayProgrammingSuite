@@ -31,7 +31,7 @@ pixi run ./bin/run_benchmark.py --config competition.config.json --metrics time 
 > [!WARNING]
 > Running a full competition serially on a single core takes about 1000 hours of compute. Use the [Slurm scripts](scripts/submit-competition.sh) for chunking.
 
-### Configuration File
+## Configuration File
 
 SAPS config files specify metadata specific to the benchmark run. These files are not complete ASV config files. `bin/run_benchmark.py` translates it into an in-memory ASV config, filling in fields such as `repo`, `benchmark_dir`, and `html_dir` itself. Any ASV fields within the config file are passed through as is ([ASV configuration reference](https://asv.readthedocs.io/en/stable/asv.conf.json.html)).
 
