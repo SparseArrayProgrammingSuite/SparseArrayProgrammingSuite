@@ -460,19 +460,21 @@ def main() -> int:
         "--remote-storage-backend",
         default=None,
         help=(
-            "Remote storage backend to use for uploading and downloading datasets "
-            "(local or s3). "
-            "In order to use s3 for upload, you must have AWS credentials configured "
-            "(AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY)."
+            "Remote storage backend for datasets: zenodo, which reads the "
+            "standard and shell datasets from their published Zenodo records and "
+            "is the default; s3, the development backend, which holds every "
+            "cached dataset, uploads them with AWS credentials (AWS_ACCESS_KEY_ID "
+            "and AWS_SECRET_ACCESS_KEY), and is the default for --cache-datasets "
+            "and --trace-statistics; or local."
         ),
     )
     parser.add_argument(
         "--remote-storage-bucket",
         default=None,
         help=(
-            "Remote storage bucket name to use for uploading and downloading datasets. "
+            "Remote storage bucket name for the s3 backend. "
             f"The standard s3 bucket is '{DEFAULT_REMOTE_STORAGE_BUCKET}' "
-            "(local backend will use this as a directory path)."
+            "(local backend will use this as a directory path; zenodo ignores it)."
         ),
     )
     parser.add_argument(
@@ -620,6 +622,11 @@ def main() -> int:
         parser.error("--chunk-count must be at least 1")
     if args.chunk_index < 0 or args.chunk_index >= args.chunk_count:
         parser.error("--chunk-index must be between 0 and --chunk-count - 1")
+    if args.cache_datasets and args.remote_storage_backend == "zenodo":
+        parser.error(
+            "--cache-datasets uploads datasets, but the zenodo storage backend is "
+            "read-only; pass --remote-storage-backend s3 (or local)"
+        )
 
     import logging as _logging
 
@@ -677,7 +684,13 @@ def main() -> int:
     )
     matrix_env_nobuild = matrix.setdefault("env_nobuild", {})
     log_path = str(results_dir / "diagnostics.log")
-    storage_backend = args.remote_storage_backend or DEFAULT_REMOTE_STORAGE_BACKEND
+    # Preparing data reads and writes every cached dataset, which only the s3
+    # development backend holds; benchmark runs read the published records.
+    storage_backend = args.remote_storage_backend or (
+        "s3"
+        if args.cache_datasets or args.trace_statistics
+        else DEFAULT_REMOTE_STORAGE_BACKEND
+    )
     storage_bucket = args.remote_storage_bucket or DEFAULT_REMOTE_STORAGE_BUCKET
     cache_dir = str(
         Path(os.environ.get("SAPS_CACHE_DIR") or repo_root / DEFAULT_CACHE_DIR)

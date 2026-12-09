@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import pytest
@@ -5,6 +6,11 @@ import pytest
 from numpy.random import default_rng
 
 from saps.benchmark import ReferenceGenerator
+
+# Tests read cached datasets from the s3 development backend, which holds the
+# test suite's datasets; Zenodo, the default, holds only the standard and shell
+# suites.
+os.environ.setdefault("REMOTE_STORAGE_BACKEND", "s3")
 
 
 def pytest_addoption(parser):

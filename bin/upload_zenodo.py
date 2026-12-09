@@ -59,10 +59,10 @@ from saps.storage import (
     build_storage_backend,
     sha256_file,
 )
+from saps.zenodo import ZENODO_COMMUNITY, ZENODO_SERVER
 
-ZENODO_SERVER = "https://zenodo.org"
 # Records belong to this community, https://zenodo.org/communities/array/.
-COMMUNITY = "array"
+COMMUNITY = ZENODO_COMMUNITY
 PROJECT_URL = (
     "https://github.com/SparseArrayProgrammingSuite/SparseArrayProgrammingSuite"
 )
@@ -692,8 +692,11 @@ def main(argv: list[str] | None = None, zenodo: Zenodo | None = None) -> int:
         zenodo = Zenodo(args.server, token)
     community = zenodo.request("GET", f"/communities/{args.community}")["id"]
     published = community_records(zenodo, args.community)
+    # The records are made from the datasets' uploads, never from Zenodo.
     backend = build_storage_backend(
-        manifest_path=args.manifest, cache_dir=args.cache_dir
+        os.getenv("REMOTE_STORAGE_BACKEND") or "s3",
+        manifest_path=args.manifest,
+        cache_dir=args.cache_dir,
     )
     pyproject = tomllib.loads((repo_root() / "pyproject.toml").read_text())
     # The project's authors create every record; the generators' authors are

@@ -215,7 +215,7 @@ Freshness is checked for:
 - `metadata.json`: benchmark, generator, and dataset metadata.
 - `statistics.json`: trace-derived tags for datasets selected by the `suite-trace` tag.
 - `manifest.json`: cached dataset digests and freshness records.
-- Remote storage: every manifest record must point to an object that exists in the configured backend.
+- Remote storage: every manifest record must point to an object that exists in the S3 development bucket.
 - Zenodo: the latest record of every `standard` and `shell` generator in the [`array` community](https://zenodo.org/communities/array/) holds the manifest's data and reads back correctly.
 
 After changing benchmark code, generator code, metadata, dependency imports, or storage behavior, regenerate the affected artifacts:
@@ -286,7 +286,7 @@ ZENODO_TOKEN=$(<~/.zenodo-sandbox-token) pixi run ./bin/upload_zenodo.py --publi
 ZENODO_TOKEN=$(<~/.zenodo-token) pixi run ./bin/upload_zenodo.py --publish
 ```
 
-The freshness tests, which the publish workflow runs, fail until every generator's current data is published.
+Benchmark runs read datasets from these records by default, through the read-only `zenodo` storage backend, so a release whose data is not published cannot run its standard benchmarks. The freshness tests, which the publish workflow runs, fail until every generator's current data is published.
 
 ## Testing Other Frameworks
 

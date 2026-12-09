@@ -183,7 +183,9 @@ def test_manifest_datasets_are_known_to_benchmark_metadata():
 
 def test_manifest_datasets_exist_in_remote_storage():
     manifest = _read_json(ROOT / "manifest.json")
+    # Every upload is in s3; Zenodo holds only the standard and shell suites.
     backend = build_storage_backend(
+        "s3",
         manifest_path=ROOT / "manifest.json",
         cache_dir=ROOT / ".saps" / "outputs" / "cache",
     )
