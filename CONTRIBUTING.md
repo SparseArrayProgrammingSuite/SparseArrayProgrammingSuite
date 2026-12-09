@@ -216,7 +216,7 @@ Freshness is checked for:
 - `statistics.json`: trace-derived tags for datasets selected by the `suite-trace` tag.
 - `manifest.json`: cached dataset digests and freshness records.
 - Remote storage: every manifest record must point to an object that exists in the configured backend.
-- `zenodo.json`: every `standard` and `shell` generator's Zenodo record holds its current data, and reads back correctly.
+- Zenodo: the latest record of every `standard` and `shell` generator in the [`array` community](https://zenodo.org/communities/array/) holds the manifest's data and reads back correctly.
 
 After changing benchmark code, generator code, metadata, dependency imports, or storage behavior, regenerate the affected artifacts:
 
@@ -273,20 +273,20 @@ Dataset digests should be content hashes of serialized data. Freshness records b
 
 ## Publishing Datasets To Zenodo
 
-`bin/upload_zenodo.py` publishes the cached datasets of the `standard` and `shell` suites, except `standard-long`, to Zenodo, one record per generator. Each record holds two files: `<generator>.zip`, an uncompressed zip whose files sit at their storage paths, `<generator>/<dataset>/<digest>.bsp.h5`, and `<generator>.index.json`, which gives each storage path's byte offset and size in the zip, so one dataset can be read without downloading the whole zip. A record's version is not a saps release number but a content hash: the SHA-256 of the zip's file names, sorted and each followed by a newline (`unzip -Z1 <generator>.zip | LC_ALL=C sort | sha256sum`). The names hold each file's digest, so a generator's record gets a new version exactly when its data changes. `zenodo.json` maps each generator to its latest record and version, so a saps release's `zenodo.json` pins the records it uses.
+`bin/upload_zenodo.py` publishes the cached datasets of the `standard` and `shell` suites, except `standard-long`, to Zenodo, one record per generator. Each record holds two files: `<generator>.zip`, an uncompressed zip whose files sit at their storage paths, `<generator>/<dataset>/<digest>.bsp.h5`, and `<generator>.index.json`, which gives each storage path's byte offset and size in the zip, so one dataset can be read without downloading the whole zip. A record's version is not a saps release number but a content hash: the SHA-256 of the zip's file names, sorted and each followed by a newline (`unzip -Z1 <generator>.zip | LC_ALL=C sort | sha256sum`). The names hold each file's digest, so a generator's record gets a new version exactly when its data changes, and a saps release's manifest determines the version of each record it uses. Records belong to the [ArrayProgrammingSuite community](https://zenodo.org/communities/array/), where each carries the keyword `saps-generator:<generator>`; that is how the uploader and the freshness tests find them, so the repository keeps no list of records.
 
-The uploader stops if any of these datasets has a license that does not allow redistribution, and it skips a generator until every one of its datasets has a fresh manifest record, so run it after a refresh. It finds each file in the cache, downloading it through the storage backend if needed, publishes each generator whose version changed, reads the record back, and updates `zenodo.json`. It never changes `manifest.json`.
+The uploader stops if any of these datasets has a license that does not allow redistribution, and it skips a generator until every one of its datasets has a fresh manifest record, so run it after a refresh. It finds each file in the cache, downloading it through the storage backend if needed, publishes a new version of each generator's record whose version changed, or a new record in the community, and reads the record back. It never changes `manifest.json`. Later versions inherit their record's community. The community's owners and curators add new records directly; for anyone else, the uploader stops after publishing a new record until a curator accepts it, since it could not find the record otherwise. An interrupted upload resumes a pending new version, but a new record's leftover draft must be deleted on Zenodo.
 
-Without `--publish`, it prints the plan. Publishing needs an access token from your Zenodo account settings, and cannot be undone, so try it on the sandbox first with a sandbox token and a separate records file:
+Without `--publish`, it prints the plan. Publishing needs an access token from your Zenodo account settings, and cannot be undone, so try it on the sandbox first with a sandbox token and a community you create there:
 
 ```bash
 ZENODO_TOKEN=... pixi run ./bin/upload_zenodo.py --publish \
-  --server https://sandbox.zenodo.org --records /tmp/zenodo.json \
+  --server https://sandbox.zenodo.org --community <your sandbox community> \
   --generator ode_slicot
 ZENODO_TOKEN=... pixi run ./bin/upload_zenodo.py --publish
 ```
 
-Commit the updated `zenodo.json`. The freshness tests, which the publish workflow runs, fail until every generator's current data is published.
+The freshness tests, which the publish workflow runs, fail until every generator's current data is published.
 
 ## Testing Other Frameworks
 

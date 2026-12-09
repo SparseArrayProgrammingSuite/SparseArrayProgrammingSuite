@@ -209,13 +209,17 @@ def _upload_zenodo():
     return module
 
 
-def test_zenodo_records_hold_the_standard_and_shell_datasets():
+@cache
+def _zenodo_community() -> tuple:
+    """The Zenodo client and the community's records, listed once."""
     upload_zenodo = _upload_zenodo()
-    assert (ROOT / "zenodo.json").exists(), (
-        "zenodo.json is missing; run ./bin/upload_zenodo.py --publish"
-    )
-    records = _read_json(ROOT / "zenodo.json")
-    assert records["server"] == upload_zenodo.ZENODO_SERVER
+    zenodo = upload_zenodo.Zenodo(upload_zenodo.ZENODO_SERVER)
+    return zenodo, upload_zenodo.community_records(zenodo, upload_zenodo.COMMUNITY)
+
+
+def test_zenodo_community_holds_the_standard_and_shell_datasets():
+    upload_zenodo = _upload_zenodo()
+    _, published = _zenodo_community()
     backend = build_storage_backend(
         manifest_path=ROOT / "manifest.json",
         cache_dir=ROOT / ".saps" / "outputs" / "cache",
@@ -224,31 +228,24 @@ def test_zenodo_records_hold_the_standard_and_shell_datasets():
     problems = upload_zenodo.unpublished(
         upload_zenodo.select_datasets(_read_json(ROOT / "metadata.json")),
         _read_json(ROOT / "manifest.json"),
-        records,
+        published,
         backend,
     )
 
     assert not problems, (
-        "Zenodo records differ from the manifest; run "
+        "Zenodo records lack the manifest's data; run "
         "./bin/upload_zenodo.py --publish:\n" + "\n".join(problems)
     )
 
 
 def test_zenodo_records_serve_their_datasets():
     upload_zenodo = _upload_zenodo()
-    assert (ROOT / "zenodo.json").exists(), (
-        "zenodo.json is missing; run ./bin/upload_zenodo.py --publish"
-    )
-    records = _read_json(ROOT / "zenodo.json")
-    zenodo = upload_zenodo.Zenodo(records["server"])
+    zenodo, published = _zenodo_community()
 
     problems = [
         problem
-        for name, published in sorted(records["records"].items())
-        if "version" in published
-        for problem in upload_zenodo.verify_record(zenodo, name, published)
+        for name, record in sorted(published.items())
+        for problem in upload_zenodo.verify_record(zenodo, name, record)
     ]
 
-    assert not problems, "Zenodo records do not match zenodo.json:\n" + "\n".join(
-        problems
-    )
+    assert not problems, "Zenodo records are damaged:\n" + "\n".join(problems)
