@@ -22,14 +22,6 @@ Benchmarks can be run using the following command. Runner outputs, including ASV
 pixi run ./bin/run_benchmark.py
 ```
 
-Some example invocations are:
-
-```bash
-pixi run ./bin/run_benchmark.py --tag suite-test --quick --process-timeout 30
-pixi run ./bin/run_benchmark.py --tag suite-standard --metrics time peakmem
-pixi run ./bin/run_benchmark.py --re bfs --no-re toy
-```
-
 To run a competition, pass the `competition.config.json` config as input. 
 
 ```bash
@@ -45,12 +37,11 @@ SAPS config files specify metadata specific to the benchmark run. These files ar
 SAPS-specific settings:
 
 - **Runner options**: any `bin/run_benchmark.py` option can be set using its name with underscores
-- **Framework variables**, set in `env_nobuild` of `matrix` or each `include` entry:
-  - `SAPS_FRAMEWORK`: path to the framework wrapper. Required.
-  - `SAPS_REPO_ROOT`: repository root, usually `"."`.
-  - `SAPS_FRAMEWORK_NAME`: framework name in combined competition results. Required and unique for competition runs.
-  - `SAPS_DEVICE`: `cpu` (default) or `gpu`; selects which environments `--device` runs.
-- `SAPS_EDITABLE_GIT`: set in an `include` entry's `env` (not `env_nobuild`) to install a framework from a git checkout, as `<url>@<commit>`.
+- **Framework variables**, set in `env_nobuild`:
+  - `SAPS_FRAMEWORK`: path to the framework wrapper
+  - `SAPS_REPO_ROOT`: repository root
+  - `SAPS_FRAMEWORK_NAME`: framework name in combined competition results
+  - `SAPS_DEVICE`: `cpu` (default) or `gpu`
 
 ```json
 {
