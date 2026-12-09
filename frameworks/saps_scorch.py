@@ -3,7 +3,7 @@
 The PyTorch adapter (saps_pytorch.PytorchFramework) with three changes:
 
 - einsum and matmul with a sparse operand run scorch.einsum and scorch.matmul, in
-  the operands' promoted dtype;
+  the operands' promoted dtype, when Scorch takes that dtype;
 - compile is the identity;
 - a Scorch result becomes the tensor PyTorch would return: CSR and COO results
   stay sparse, and other formats become dense.
@@ -22,9 +22,22 @@ time. Scorch has no GPU backend.
 
 import scorch
 import torch
-from saps_pytorch import _WIDE_UNSIGNED, PytorchFramework, _is_sparse_tensor
 
 from saps_framework.einsum import Access
+
+# Tests import frameworks as a package; the harness loads them from their folder.
+try:
+    from frameworks.saps_pytorch import (
+        _WIDE_UNSIGNED,
+        PytorchFramework,
+        _is_sparse_tensor,
+    )
+except ImportError:
+    from saps_pytorch import (  # type: ignore[no-redef]
+        _WIDE_UNSIGNED,
+        PytorchFramework,
+        _is_sparse_tensor,
+    )
 
 # Value dtypes Scorch's generated kernels take.
 _SCORCH_DTYPES = frozenset(
@@ -48,6 +61,29 @@ def _to_torch(result):
     return result.to_torch()  # any other format: dense, as before
 
 
+def _nonzero(result):
+    """result != 0, which torch doesn't implement for sparse layouts."""
+    if result.layout == torch.sparse_csr:
+        return torch.sparse_csr_tensor(
+            result.crow_indices(),
+            result.col_indices(),
+            result.values() != 0,
+            result.shape,
+        )
+    if result.layout == torch.sparse_csc:
+        return torch.sparse_csc_tensor(
+            result.ccol_indices(),
+            result.row_indices(),
+            result.values() != 0,
+            result.shape,
+        )
+    if result.layout == torch.sparse_coo:
+        return torch.sparse_coo_tensor(
+            result._indices(), result._values() != 0, result.shape
+        )
+    return result != 0
+
+
 class ScorchFramework(PytorchFramework):
     def compile(self, func):
         return func
@@ -59,8 +95,9 @@ class ScorchFramework(PytorchFramework):
         if not any(_is_sparse_tensor(array) for array in arrays):
             return PytorchFramework._native_einsum(reduction, contraction, kwargs)
         # scorch.einsum multiplies all operands and sums the dropped indices: it needs a
-        # nonempty output, no repeated index within an operand, one value dtype Scorch
-        # takes, and COO, CSR or dense layouts. Anything else goes to SAPS's evaluator.
+        # nonempty output, no repeated index within an operand, one size per index, one
+        # value dtype Scorch takes, and COO, CSR or dense layouts. Anything else goes to
+        # SAPS's evaluator.
         if not all(isinstance(leaf, Access) for leaf in leaves):
             return NotImplemented
         inputs, output = equation.split("->")
@@ -69,6 +106,13 @@ class ScorchFramework(PytorchFramework):
             return NotImplemented
         if any(array.layout == torch.sparse_csc for array in arrays):
             return NotImplemented
+        # SAPS broadcasts an index of size 1 against the same index at full size;
+        # scorch.einsum raises IndexExtentMismatchError instead.
+        sizes: dict[str, int] = {}
+        for array, term in zip(arrays, terms, strict=True):
+            for idx, size in zip(term, array.shape, strict=True):
+                if sizes.setdefault(idx, size) != size:
+                    return NotImplemented
         boolean = all(array.dtype == torch.bool for array in arrays)
         logical_reduction = reduction in {"|", "or"}
         if (bitwise or logical_reduction) and not boolean:
@@ -85,12 +129,14 @@ class ScorchFramework(PytorchFramework):
         if dtype not in _SCORCH_DTYPES:
             return NotImplemented
         result = _to_torch(scorch.einsum(equation, *(a.to(dtype) for a in arrays)))
-        return result != 0 if logical_reduction else result
+        return _nonzero(result) if logical_reduction else result
 
     def matmul(self, x1, x2, /):
         if not (_is_sparse_tensor(x1) or _is_sparse_tensor(x2)):
             return super().matmul(x1, x2)
         dtype = torch.promote_types(x1.dtype, x2.dtype)
+        if dtype not in _SCORCH_DTYPES:  # Scorch refuses bool, float16, complex, ...
+            return super().matmul(x1, x2)
         return _to_torch(scorch.matmul(x1.to(dtype), x2.to(dtype)))
 
 
