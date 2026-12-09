@@ -27,14 +27,14 @@ pytestmark = pytest.mark.usefixtures("uncached_references")
     [SimHashANNOpenMLDenseGenerator, SimHashANNOpenMLSparseGenerator],
 )
 @pytest.mark.parametrize(
-    "source_name,data_id,openml_name,task_id",
+    "source_name,data_id,openml_name",
     [
-        ("mnist", 554, "mnist_784", 3573),
-        ("fashion_mnist", 40996, "Fashion-MNIST", 146825),
+        ("mnist", 554, "mnist_784"),
+        ("fashion_mnist", 40996, "Fashion-MNIST"),
     ],
 )
-def test_simhash_ann_openml_generator_uses_cached_task_split(
-    monkeypatch, generator_cls, source_name, data_id, openml_name, task_id
+def test_simhash_ann_openml_generator_uses_cached_split(
+    monkeypatch, generator_cls, source_name, data_id, openml_name
 ):
     features = np.arange(48, dtype=np.float32).reshape(12, 4)
     train = np.array([8, 3, 1, 7, 6, 0, 10, 11, 4])
@@ -42,7 +42,7 @@ def test_simhash_ann_openml_generator_uses_cached_task_split(
     calls = []
 
     def fake_cached_generate(self, dataset):
-        calls.append((self.name, dataset.name, dataset.task_id, dataset.fold))
+        calls.append((self.name, dataset.name))
         return DataInstance(
             inputs=[from_numpy(value) for value in (features, train, query)],
             meta={
@@ -51,10 +51,6 @@ def test_simhash_ann_openml_generator_uses_cached_task_split(
                 "version": 1,
                 "num_rows": len(features),
                 "num_features": 4,
-                "task_id": task_id,
-                "repeat": 0,
-                "fold": 0,
-                "sample": 0,
             },
         )
 
@@ -64,7 +60,7 @@ def test_simhash_ann_openml_generator_uses_cached_task_split(
     instance = generator.generate(dataset)
 
     # An in-process reference reads the shell again.
-    assert set(calls) == {("openml_dataset", source_name, task_id, 0)}
+    assert set(calls) == {("openml_dataset", source_name)}
     assert not generator.cacheable
     np.testing.assert_array_equal(to_numpy(instance.inputs[0]), features[train])
     np.testing.assert_array_equal(to_numpy(instance.inputs[1]), features[query])
@@ -78,11 +74,7 @@ def test_simhash_ann_openml_generator_uses_cached_task_split(
     assert instance.meta["num_query"] == 3
     assert instance.meta["num_features"] == 4
     assert instance.meta["openml_data_id"] == data_id
-    assert instance.meta["split"] == "openml_task"
-    assert instance.meta["openml_task_id"] == task_id
-    assert instance.meta["openml_task_repeat"] == 0
-    assert instance.meta["openml_task_fold"] == 0
-    assert instance.meta["openml_task_sample"] == 0
+    assert instance.meta["split"] == "standard"
 
 
 @pytest.mark.parametrize(

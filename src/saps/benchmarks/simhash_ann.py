@@ -654,11 +654,7 @@ class _SimHashANNOpenMLGeneratorMixin(SimHashANNGeneratorMixin):
             train,
             test,
             source_meta={
-                "split": "openml_task",
-                "openml_task_id": source_meta["task_id"],
-                "openml_task_repeat": source_meta["repeat"],
-                "openml_task_fold": source_meta["fold"],
-                "openml_task_sample": source_meta["sample"],
+                "split": "standard",
                 "num_train": int(train.shape[0]),
                 "num_query": int(test.shape[0]),
                 "num_features": int(n_features),
