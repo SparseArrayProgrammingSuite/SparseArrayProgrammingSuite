@@ -225,12 +225,23 @@ class Zenodo:
         self.session.headers["Accept"] = "application/vnd.inveniordm.v1+json"
 
     def _send(self, session, method: str, url: str, upload=None, **kwargs):
+        dropped = 0
         for _attempt in range(10):
-            if upload is None:
-                response = session.request(method, url, **kwargs)
-            else:
-                with upload.open("rb") as body:
-                    response = session.request(method, url, data=body, **kwargs)
+            try:
+                if upload is None:
+                    response = session.request(method, url, **kwargs)
+                else:
+                    with upload.open("rb") as body:
+                        response = session.request(method, url, data=body, **kwargs)
+            except requests.ConnectionError:
+                # Zenodo can drop a connection, as during an upload of tens of
+                # GB. Only a POST, which could create a second draft, is not
+                # safe to repeat.
+                dropped += 1
+                if method == "POST" or dropped > 3:
+                    raise
+                time.sleep(60 * dropped)
+                continue
             # Zenodo answers 429 when a client exceeds its rate limit.
             if response.status_code != 429:
                 return response
@@ -512,8 +523,16 @@ def publish_generator(
             json_body=[{"key": key} for key in uploads],
         )
         for key, path in uploads.items():
+            started = time.monotonic()
             zenodo.request(
                 "PUT", f"/records/{draft_id}/draft/files/{key}/content", upload=path
+            )
+            elapsed = time.monotonic() - started
+            size = path.stat().st_size
+            print(
+                f"{name}: uploaded {key}, {size / 1e9:.2f} GB in {elapsed / 60:.1f} "
+                f"minutes ({size / 1e6 / max(elapsed, 1e-9):.1f} MB/s)",
+                flush=True,
             )
             committed = zenodo.request(
                 "POST", f"/records/{draft_id}/draft/files/{key}/commit"

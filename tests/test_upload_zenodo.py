@@ -463,3 +463,41 @@ def test_plan_skips_stale_generators_and_writes_nothing(uploader, repository, ca
     assert "ode: not ready" in output
     assert zenodo.writes == []
     assert json.loads((repository / "manifest.json").read_text()) == manifest
+
+
+class DroppingSession:
+    """Drops the first ``drops`` requests' connections, then answers 200."""
+
+    def __init__(self, drops):
+        self.drops = drops
+        self.calls = 0
+
+    def request(self, method, url, **kwargs):
+        import requests
+
+        self.calls += 1
+        if self.calls <= self.drops:
+            raise requests.ConnectionError("Connection aborted.")
+        response = requests.Response()
+        response.status_code = 200
+        return response
+
+
+def test_send_retries_dropped_uploads_but_not_posts(uploader, tmp_path, monkeypatch):
+    import requests
+
+    monkeypatch.setattr(uploader.time, "sleep", lambda seconds: None)
+    zenodo = uploader.Zenodo(SERVER)
+    upload = tmp_path / "data.zip"
+    upload.write_bytes(b"data")
+
+    session = DroppingSession(drops=2)
+    assert zenodo._send(session, "PUT", SERVER, upload=upload).status_code == 200
+    assert session.calls == 3
+
+    with pytest.raises(requests.ConnectionError):
+        zenodo._send(DroppingSession(drops=4), "PUT", SERVER, upload=upload)
+    session = DroppingSession(drops=1)
+    with pytest.raises(requests.ConnectionError):
+        zenodo._send(session, "POST", SERVER)
+    assert session.calls == 1
