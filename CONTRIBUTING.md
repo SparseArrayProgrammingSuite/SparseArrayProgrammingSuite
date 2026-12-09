@@ -259,13 +259,15 @@ pixi run pytest -m freshness tests/test_freshness.py
 
 Do not commit `.saps/outputs/cache`, `.saps/outputs/results`, or trace scratch output. Only commit the source changes and the refreshed JSON files.
 
-If you run the uploader locally, use the same generate-pinned environment that CI uses:
+Run the uploader.
 
 ```bash
-pixi install
 REMOTE_STORAGE_BACKEND=s3 \
 REMOTE_STORAGE_BUCKET=sparse-array-programming-suite \
-pixi run ./bin/run_benchmark.py --cache-datasets
+AWS_ACCESS_KEY_ID=... \
+AWS_SECRET_ACCESS_KEY=... \
+AWS_DEFAULT_REGION=us-east-1 \
+  pixi run ./bin/run_benchmark.py --cache-datasets
 ```
 
 Dataset digests should be content hashes of serialized data. Freshness records belong in manifest metadata; they should not force a new remote object when the data bytes have not changed.
@@ -278,10 +280,6 @@ The default pixi environment installs the NumPy, SciPy, pydata/sparse, smart, ta
 pixi run test-finch
 pixi run test-finch -k bellman_ford
 ```
-
-PyTorch tests skip in the default environment and run under `pixi run test-pytorch`. Tests that cover several frameworks get their PyTorch cases in `tests/test_pytorch.py`, which imports them and reruns them against a PyTorch `xp` fixture.
-
-The CuPy environment needs Linux with an NVIDIA GPU and uses CUDA 12, the last CUDA release that targets V100s. Scorch on macOS needs Homebrew's OpenMP headers (`brew install libomp`).
 
 ## Tracing
 
