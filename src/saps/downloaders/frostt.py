@@ -47,6 +47,10 @@ _RHS_DTYPES = {
     "lanl2/lanl2.tns.gz": np.int64,
 }
 
+# FROSTT's `.tns` format is 1-indexed, but lanl2's file is 0-indexed: every mode
+# uses index 0, with counts like its other indices, and runs up to its size - 1.
+_ZERO_INDEXED = frozenset({"lanl2/lanl2.tns.gz"})
+
 
 def _default_data_dir() -> Path:
     return source_cache_dir("frostt")
@@ -117,13 +121,16 @@ def _parse_tns(
     path: Path,
     rhs_dtype: np.dtype | type,
     expected_shape: tuple[int, ...] | None = None,
+    index_base: int = 1,
 ) -> tuple[tuple[np.ndarray, ...], np.ndarray, tuple[int, ...]]:
     """Parse a (optionally gzipped, optionally tar-wrapped) `.tns` coordinate-list
     tensor file.
 
-    Each line is ``i_1 i_2 ... i_n value``, 1-indexed. Returns 0-indexed index
-    arrays (one per mode), the values array, and the dense shape inferred as
-    the maximum index seen per mode.
+    Each line is ``i_1 i_2 ... i_n value``, with indices counted from
+    *index_base* (1 in the FROSTT format). Returns 0-indexed index arrays (one
+    per mode), the values array, and the dense shape: *expected_shape* if
+    given, else the maximum index seen per mode. Raises ``ValueError`` if an
+    index falls outside the shape.
     """
     try:
         import pandas as pd
@@ -156,14 +163,22 @@ def _parse_tns(
     if isinstance(source, io.BytesIO):
         source.seek(0)
     df = pd.read_csv(source, sep=r"\s+", header=None, comment="#", dtype=dtypes)
-    for mode in range(order):
-        df[mode] -= 1
+    if index_base:
+        for mode in range(order):
+            df[mode] -= index_base
     indices = tuple(df.iloc[:, mode].to_numpy(copy=False) for mode in range(order))
     values = df.iloc[:, order].to_numpy(dtype=value_dtype, copy=False)
     if shape is None:
         shape = tuple(int(idx.max()) + 1 for idx in indices)
         if all(dim <= np.iinfo(np.int32).max for dim in shape):
             indices = tuple(idx.astype(np.int32) for idx in indices)
+    for mode, (idx, dim) in enumerate(zip(indices, shape, strict=True)):
+        if len(idx) and (idx.min() < 0 or idx.max() >= dim):
+            raise ValueError(
+                f"Malformed FROSTT tensor file {path}: mode {mode} indices span "
+                f"[{int(idx.min()) + index_base}, {int(idx.max()) + index_base}] "
+                f"counting from {index_base}, outside its size {dim}"
+            )
     indices, values = canonical_coordinates(indices, values)
     return indices, values, shape
 
@@ -178,7 +193,10 @@ def load_frostt_tensor(
     """Download (if needed) and parse a FROSTT tensor into COO index/value arrays."""
     local_path = download_frostt_tensor(path, url=url, data_dir=data_dir)
     indices, values, shape = _parse_tns(
-        local_path, _RHS_DTYPES[path], expected_shape=expected_shape
+        local_path,
+        _RHS_DTYPES[path],
+        expected_shape=expected_shape,
+        index_base=0 if path in _ZERO_INDEXED else 1,
     )
     meta = {
         "dataset_name": path,

@@ -1,6 +1,8 @@
+import math
+
 import numpy as np
 
-from binsparse.conversions import from_numpy
+from binsparse.conversions import from_numpy, to_numpy
 from numba import njit, prange
 
 from saps import licenses
@@ -14,6 +16,9 @@ from saps.benchmark import (
     Inherit,
     License,
     Ref,
+    ReferenceDataset,
+    ReferenceGenerator,
+    ShellBenchmark,
 )
 from saps.benchmarks.frostt import (
     fetch_frostt_tensor,
@@ -22,8 +27,14 @@ from saps.benchmarks.frostt import (
 from saps.util.tensor_checks import (
     assert_residual,
     decomposition_outputs,
+    input_norms,
     stored_entries,
 )
+
+# A FROSTT decomposition must reach this fraction of the reference fit. CP-ALS
+# explains little of these tensors at the benchmark's rank, so an absolute
+# residual tolerance cannot separate a valid result from a degenerate one.
+REFERENCE_FIT_RATIO = 0.9
 
 
 @njit(cache=True, parallel=True)
@@ -42,6 +53,86 @@ def _sparse_cp_inner(values, modes, n_modes, weights):
             fitted += term
         inner += values[entry] * fitted
     return inner
+
+
+@njit(cache=True)
+def _mode_order(rows, size):
+    """Counting-sort stored entries by their index along one mode."""
+    pointers = np.zeros(size + 1, dtype=np.int64)
+    for entry in range(len(rows)):
+        pointers[rows[entry] + 1] += 1
+    for row in range(size):
+        pointers[row + 1] += pointers[row]
+    fill = pointers[:-1].copy()
+    order = np.empty(len(rows), dtype=np.int64)
+    for entry in range(len(rows)):
+        order[fill[rows[entry]]] = entry
+        fill[rows[entry]] += 1
+    return pointers, order
+
+
+@njit(cache=True, parallel=True)
+def _sparse_mttkrp(values, modes, n_modes, mode, pointers, order, rank):
+    (i0, f0), (i1, f1), (i2, f2), (i3, f3), (i4, f4) = modes
+    result = np.zeros((len(pointers) - 1, rank))
+    # Each worker owns whole output rows, so no two workers write one entry.
+    for row in prange(len(pointers) - 1):
+        for position in range(pointers[row], pointers[row + 1]):
+            entry = order[position]
+            for r in range(rank):
+                term = 1.0
+                if mode != 0:
+                    term *= f0[i0[entry], r]
+                if mode != 1:
+                    term *= f1[i1[entry], r]
+                if mode != 2:
+                    term *= f2[i2[entry], r]
+                if n_modes > 3 and mode != 3:
+                    term *= f3[i3[entry], r]
+                if n_modes > 4 and mode != 4:
+                    term *= f4[i4[entry], r]
+                result[row, r] += values[entry] * term
+    return result
+
+
+def _padded_modes(indices, factors):
+    modes = tuple(zip(indices, factors, strict=True))
+    # Padding aliases an existing mode; inactive modes are never evaluated.
+    return modes + (modes[0],) * (5 - len(modes))
+
+
+def reference_fit(tensor, factors, max_iter, input_norm):
+    """Return the fit 1 - ||X - Y||²/||X||² that CP-ALS reaches in float64.
+
+    Runs the benchmark's algorithm from its initial factors, updating modes in
+    order with the latest factors, so frameworks can be held to a fraction of it.
+    """
+    indices, values = stored_entries(tensor)
+    factors = [np.asarray(factor, dtype=np.float64) for factor in factors]
+    rank = factors[0].shape[1]
+    for _ in range(max_iter):
+        for mode, size in enumerate(tensor.shape):
+            gram = np.prod(
+                [f.T @ f for other, f in enumerate(factors) if other != mode], axis=0
+            )
+            pointers, order = _mode_order(indices[mode], size)
+            mttkrp = _sparse_mttkrp(
+                values,
+                _padded_modes(indices, factors),
+                len(factors),
+                mode,
+                pointers,
+                order,
+                rank,
+            )
+            factors[mode] = mttkrp @ np.linalg.pinv(gram)
+    if input_norm == 0:
+        return 0.0
+    model_norm = float(np.sum(np.prod([f.T @ f for f in factors], axis=0)))
+    weights = np.ones(rank)
+    modes = _padded_modes(indices, factors)
+    inner = float(_sparse_cp_inner(values, modes, len(factors), weights))
+    return 1 - math.fsum([input_norm, model_norm, -2 * inner]) / input_norm
 
 
 class CPALSFactorizableDataset(Dataset):
@@ -459,7 +550,7 @@ class CPALSFROSTTGenerator(Generator[CPALSFROSTTDataset]):
                 (3, "flickr_3d", 10, 5, []),
                 (3, "delicious_3d", 10, 5, []),
                 (3, "amazon_reviews", 10, 5, []),
-                (3, "patents", 10, 5, ["standard"]),
+                (3, "patents", 10, 5, []),
                 (3, "reddit_2015", 10, 5, []),
                 (3, "fb_m", 10, 5, ["standard"]),
                 (3, "darpa", 10, 5, []),
@@ -482,55 +573,76 @@ class CPALSFROSTTGenerator(Generator[CPALSFROSTTDataset]):
         ]
 
     def generate(self, dataset: CPALSFROSTTDataset):
+        problem = self.generate_inputs(dataset)
+        reference = CPALSFROSTTReferenceGenerator().cached_generate(
+            ReferenceDataset(dataset)
+        )
+        problem.ref_meta = {
+            **(problem.ref_meta or {}),
+            **(reference.ref_meta or {}),
+        }
+        return problem
+
+    def generate_inputs(self, dataset: CPALSFROSTTDataset) -> DataInstance:
         raw = fetch_frostt_tensor(dataset.tensor_name)
         X = raw.inputs[0]
-        check_meta = {**(raw.ref_meta or {}), "rel_error_tol": 1.0}
+        shape = raw.meta["shape"]
+        if dataset.n not in (3, 4, 5) or len(shape) != dataset.n:
+            raise ValueError(f"unsupported CP tensor order {dataset.n}")
         rank = dataset.rank
         dtype = np.result_type(X.level.level.values.dtype, np.float32)
         rng = np.random.default_rng(0)
+        initial = [rng.random((size, rank)).astype(dtype) for size in shape]
+        return DataInstance(
+            inputs=[X, *(from_numpy(factor) for factor in initial)],
+            meta={"n": dataset.n, "rank": rank, "max_iter": dataset.max_iter},
+            ref_meta=raw.ref_meta or input_norms(X),
+        )
 
-        match dataset.n:
-            case 3:
-                dim1, dim2, dim3 = raw.meta["shape"]
-                initial_A = from_numpy(rng.random((dim1, rank)).astype(dtype))
-                initial_B = from_numpy(rng.random((dim2, rank)).astype(dtype))
-                initial_C = from_numpy(rng.random((dim3, rank)).astype(dtype))
 
-                return DataInstance(
-                    inputs=[X, initial_A, initial_B, initial_C],
-                    meta={"n": dataset.n, "rank": rank, "max_iter": dataset.max_iter},
-                    ref_meta=check_meta,
-                )
+class CPALSFROSTTReferenceGenerator(ReferenceGenerator[CPALSFROSTTDataset]):
+    @property
+    def name(self) -> str:
+        return "cp_als_frostt_reference"
 
-            case 4:
-                dim1, dim2, dim3, dim4 = raw.meta["shape"]
-                initial_A = from_numpy(rng.random((dim1, rank)).astype(dtype))
-                initial_B = from_numpy(rng.random((dim2, rank)).astype(dtype))
-                initial_C = from_numpy(rng.random((dim3, rank)).astype(dtype))
-                initial_D = from_numpy(rng.random((dim4, rank)).astype(dtype))
+    @property
+    def pretty_name(self) -> str:
+        return "Canonical Polyadic Alternating Least Squares (CP-ALS) FROSTT Reference"
 
-                return DataInstance(
-                    inputs=[X, initial_A, initial_B, initial_C, initial_D],
-                    meta={"n": dataset.n, "rank": rank, "max_iter": dataset.max_iter},
-                    ref_meta=check_meta,
-                )
+    @property
+    def description(self) -> str:
+        return "Float64 CP-ALS fits for CP-ALS FROSTT, cached apart from its inputs."
 
-            case 5:
-                dim1, dim2, dim3, dim4, dim5 = raw.meta["shape"]
-                initial_A = from_numpy(rng.random((dim1, rank)).astype(dtype))
-                initial_B = from_numpy(rng.random((dim2, rank)).astype(dtype))
-                initial_C = from_numpy(rng.random((dim3, rank)).astype(dtype))
-                initial_D = from_numpy(rng.random((dim4, rank)).astype(dtype))
-                initial_E = from_numpy(rng.random((dim5, rank)).astype(dtype))
+    @property
+    def license(self) -> License | None:
+        return CPALSFROSTTGenerator().license
 
-                return DataInstance(
-                    inputs=[X, initial_A, initial_B, initial_C, initial_D, initial_E],
-                    meta={"n": dataset.n, "rank": rank, "max_iter": dataset.max_iter},
-                    ref_meta=check_meta,
-                )
+    @property
+    def datasets(self) -> list[ReferenceDataset[CPALSFROSTTDataset]]:
+        # Unlicensed tensors are in no suite, so their fits aren't cached either.
+        return [
+            ReferenceDataset(dataset)
+            for dataset in CPALSFROSTTGenerator().datasets
+            if dataset.suites
+        ]
 
-            case _:
-                raise ValueError(f"unsupported CP tensor order {dataset.n}")
+    def generate(self, dataset: ReferenceDataset[CPALSFROSTTDataset]) -> DataInstance:
+        problem = CPALSFROSTTGenerator().generate_inputs(dataset.dataset)
+        X, *initial = problem.inputs
+        assert problem.ref_meta is not None
+        fit = reference_fit(
+            X,
+            [to_numpy(factor) for factor in initial],
+            dataset.dataset.max_iter,
+            problem.ref_meta["input_squared_norm"],
+        )
+        return DataInstance(inputs=[], meta={}, ref_meta={"reference_fit": fit})
+
+
+class CPALSFROSTTReferenceShellBenchmark(ShellBenchmark):
+    @property
+    def generator(self) -> Generator:
+        return CPALSFROSTTReferenceGenerator()
 
 
 class CPALSBenchmark(Benchmark):
@@ -656,9 +768,9 @@ class CPALSBenchmark(Benchmark):
     @property
     def correctness(self) -> str:
         return (
-            "Decompositions are not unique, so we check that the reconstruction error "
-            r"$\|X - Y\|$ is below a tolerance relative to $\|X\|$, without expanding "
-            "the model $Y$, under any floating-point "
+            "Decompositions are not unique, so we check that the reconstruction fit "
+            r"$1 - \|X - Y\|^2/\|X\|^2$ is within a constant factor from that of a "
+            "reference run, under any floating-point "
             r"reassociation~\cite[(2.6)]{higham_accuracy_1993}."
         )
 
@@ -699,13 +811,15 @@ class CPALSBenchmark(Benchmark):
         column_norms = np.prod([np.sqrt(np.diag(gram)) for gram in grams], axis=0)
         model_absolute = float(np.abs(weights) @ column_norms)
         indices, values = stored_entries(tensor)
-        modes = tuple(zip(indices, factors, strict=True))
-        # Padding aliases an existing mode; inactive modes are never evaluated.
-        modes += (modes[0],) * (5 - len(modes))
+        modes = _padded_modes(indices, factors)
         inner = float(_sparse_cp_inner(values, modes, len(factors), weights))
-        assert_residual(
-            tensor, self._ref_meta, model_norm, model_absolute, inner, terms=rank
-        )
+        ref_meta = self._ref_meta
+        if "reference_fit" in ref_meta:
+            # fit >= ratio * reference fit, where fit = 1 - ||X - Y||²/||X||².
+            fit = max(ref_meta["reference_fit"], 0.0)
+            tolerance = math.sqrt(1 - REFERENCE_FIT_RATIO * fit)
+            ref_meta = {**ref_meta, "rel_error_tol": tolerance}
+        assert_residual(tensor, ref_meta, model_norm, model_absolute, inner, terms=rank)
 
 
 class CPALS3DBenchmark(CPALSBenchmark):
