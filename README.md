@@ -51,22 +51,21 @@ SAPS-specific settings:
   "include": [
     {
       "python": "3.12",
-      "req": {"numpy": "2.3", "scipy": "1.17.1"},
-      "env_nobuild": {"SAPS_FRAMEWORK": "frameworks/saps_scipy.py"}
+      "req": {"numpy": "2.3", "torch": "2.12.1"},
+      "env_nobuild": {
+        "SAPS_FRAMEWORK": "frameworks/saps_pytorch.py",
+        "SAPS_FRAMEWORK_NAME": "pytorch-gpu",
+        "SAPS_DEVICE": "gpu",
+        "SAPS_REPO_ROOT": "."
+      }
     }
   ]
 }
 ```
 
-
-
 ## Custom Frameworks
 
 To benchmark your own sparse framework, create a framework wrapper that inherits from `saps_framework.Framework`. The runner loads framework wrappers from the _SAPS_FRAMEWORK_ entries in the config, so custom frameworks should usually be supplied through the config file.
-
-```bash
-pixi run ./bin/run_benchmark.py --config <config.json> --tag suite-test --quick
-```
 
 See `frameworks/saps_numpy.py`, `frameworks/saps_scipy.py`, and `frameworks/saps_sparse.py` for reference wrappers. Benchmark functions receive this wrapper as their first argument, conventionally named `xp`.
 
