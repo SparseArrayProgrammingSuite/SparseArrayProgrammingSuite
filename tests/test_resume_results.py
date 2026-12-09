@@ -278,10 +278,11 @@ def test_competition_selects_standard_simhash_datasets_without_machine_prompts(
         actual
         == [
             "simhash_ann_openml_dense.mnist",
-            "simhash_ann_openml_dense.cifar10",
+            "simhash_ann_openml_dense.fashion_mnist",
             "simhash_ann_openml_sparse.mnist",
-            "simhash_ann_openml_sparse.cifar10",
-            "simhash_ann_netflix_prize_dense.netflix",
+            "simhash_ann_openml_sparse.fashion_mnist",
+            "simhash_ann_goodbooks_dense.goodbooks",
+            "simhash_ann_goodbooks_sparse.goodbooks",
         ][chunk_index::5]
     )
     assert kwargs["machine_params"].machine == "run_12345-task-0"
@@ -505,7 +506,8 @@ def test_upload_chunks_cover_datasets_as_shared_manifest_changes(
             "asv_param": f"shared.d{i}",
             "file": "example.py",
             "freshness": "fresh",
-            "tags": [],
+            # --cache-datasets prepares only datasets in a cached suite.
+            "tags": ["suite-standard"],
         }
         for i in range(64)
     ]

@@ -11,7 +11,7 @@ from sparse import COO
 
 from frameworks.saps_numpy import NumpyFramework
 from frameworks.saps_sparse import PyDataSparseFramework
-from saps.benchmark import DataInstance
+from saps.benchmark import DataInstance, ReferenceDataset
 from saps.benchmarks import bellman_ford, cp_als
 from saps.storage import LocalStorageBackend
 from saps.util import adjacency
@@ -145,8 +145,8 @@ def test_cp_frostt_setup_reads_sparse_values_and_builds_float_factors(
     dataset = cp_als.CPALSFROSTTDataset("example", "Example", "example", order, rank=2)
     generator = cp_als.CPALSFROSTTGenerator()
 
-    problem = generator.generate(dataset)
-    repeated = generator.generate(dataset)
+    problem = generator.generate_inputs(dataset)
+    repeated = generator.generate_inputs(dataset)
 
     assert problem.inputs[0] is tensor
     for mode, (factor, repeat) in enumerate(
@@ -159,3 +159,8 @@ def test_cp_frostt_setup_reads_sparse_values_and_builds_float_factors(
         if dtype == np.float32:
             assert array.dtype == np.float32
         np.testing.assert_array_equal(array, to_numpy(repeat))
+    # The cached reference refits from the same factors; one entry is rank one.
+    reference = cp_als.CPALSFROSTTReferenceGenerator().generate(
+        ReferenceDataset(dataset)
+    )
+    assert reference.ref_meta["reference_fit"] == pytest.approx(1)

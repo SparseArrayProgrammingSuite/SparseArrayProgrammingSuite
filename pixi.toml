@@ -76,6 +76,7 @@ scikit-learn = "==1.9.0"
 ssgetpy = "==1.0rc2"
 onnx = "==1.23.0"
 python-graphblas = "==2025.2.0"
+pysdd = "==1.0.7"
 # Indirect dependencies.
 anyio = "==4.14.0"
 asv-runner = "==0.2.1"
@@ -86,6 +87,7 @@ certifi = "==2026.6.17"
 cffi = "==2.1.1"
 charset-normalizer = "==3.4.7"
 cloudpickle = "==3.1.2"
+cython = "==3.3.1"
 distlib = "==0.4.3"
 h11 = "==0.16.0"
 h5py = "==3.16.0"
@@ -166,6 +168,7 @@ pytest-timeout = "==2.4.0"
 igraph = "==1.0.0"
 pandas = "==2.3.3"
 python-graphblas = "==2025.2.0"
+pysdd = "==1.0.7"
 
 # PyTorch, CPU and CUDA alike (frameworks/saps_pytorch.py). Data generation
 # doesn't need it.
@@ -249,5 +252,5 @@ ninja = "==1.13.2"
 cxx-compiler = "*"
 
 [feature.scorch.tasks]
-install-scorch = { cmd = "python scripts/install_editable_git.py", env = { SAPS_EDITABLE_GIT = "https://github.com/bobbyyyan/scorch.git@b3b5d4b77a3bbdd395b19c289bf181cb3cf7df73" } }
-test-scorch = { cmd = "pytest -o addopts= --timeout=600 tests/test_framework_datasets.py --no-re '^(bfs|cg_amg|cg_block_jacobi|ccsd|cp_als_[345]d|dae_bdf|hosvd_[345]d|lp_simplex|mcl|msbfs|mssp|pagerank|simhash_ann|random_source_seed[0-9]|empty_formula|a_to_b|b_to_a|transitive_closure|transitive_reduction|triangle_counting|weighted_model_counting)$'", env = { SAPS_FRAMEWORK = "frameworks/saps_scorch.py" }, depends-on = ["install-scorch"] }
+install-scorch = { cmd = "python scripts/install_editable_git.py", env = { SAPS_EDITABLE_GIT = "https://github.com/bobbyyyan/scorch.git@6242b656f939fa161a99809ad43cde6a73eb514d" } }
+test-scorch = { cmd = "pytest -o addopts= --timeout=600 tests/test_scorch_framework.py tests/test_framework_datasets.py --no-re '^(bfs|cg_amg|cg_block_jacobi|ccsd|cp_als_[345]d|dae_bdf|hosvd_[345]d|lp_simplex|mcl|msbfs|mssp|pagerank|simhash_ann|random_source_seed[0-9]|empty_formula|a_to_b|b_to_a|transitive_closure|transitive_reduction|triangle_counting|weighted_model_counting)$'", env = { SAPS_FRAMEWORK = "frameworks/saps_scorch.py" }, depends-on = ["install-scorch"] }

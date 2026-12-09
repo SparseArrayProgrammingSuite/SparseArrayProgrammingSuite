@@ -4,7 +4,7 @@
 #SBATCH --partition=cpu-large
 #SBATCH --mem=720G
 #SBATCH --cpus-per-task=24
-#SBATCH --time=3-00:00:00
+#SBATCH --time=12:00:00
 #SBATCH --array=0-7
 #SBATCH --output=upload-%A_%a.log
 
