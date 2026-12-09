@@ -41,24 +41,41 @@ To run a competition, pass the `competition.config.json` config as input.
 pixi run ./bin/run_benchmark.py --config competition.config.json --metrics time peakmem
 ```
 
+On a Slurm cluster, `scripts/submit-competition.sh` submits the competition as CPU and GPU job arrays and combines their results into one `results.json`.
 
-## Custom Frameworks
+## SAPS Config
 
-To benchmark your own sparse framework, create a framework wrapper that inherits from `saps_framework.Framework`. The runner loads framework wrappers from the `SAPS_FRAMEWORK` entries in the config, so custom frameworks should usually be supplied through the config file:
+`saps.conf.json` is not a complete ASV config file. It is a small SAPS runner config that is translated into an in-memory ASV config by `bin/run_benchmark.py`.
+
+The ASV fields SAPS supports directly are:
+
+- `environment_type`: ASV environment type for normal benchmark runs. 
+- `install_command`: ASV install command list. 
+- `pythons`: Python versions ASV should use when constructing environments.
+- `saps_dir`: Directory where SAPS writes runner-owned outputs such as machine files and HTML. The SAPS default is `.saps`
+- `env_dir`: Directory where ASV creates benchmark environments. The SAPS default is `.saps/results`.
+- `results_dir`: Directory where ASV writes benchmark results. The SAPS default is `.saps/outputs/results`.
+- `matrix`: ASV environment matrix. This includes package version requirements and listing SAPS frameworks.
+- `include`: ASV explicit environment list. Use this when each environment needs its own dependency set, such as competition runs.
+- `exclude`: ASV matrix exclusion rules.
 
 ```json
 {
-  "environment_type": "existing:same",
-  "matrix": {
-    "env_nobuild": {
-      "SAPS_FRAMEWORK": ["/path/to/my_framework.py"],
-      "SAPS_REPO_ROOT": ["."]
+  "matrix": {},
+  "exclude": [{"env_nobuild": {"SAPS_FRAMEWORK": null}}],
+  "include": [
+    {
+      "python": "3.12",
+      "req": {"numpy": "2.3", "scipy": "1.17.1"},
+      "env_nobuild": {"SAPS_FRAMEWORK": "frameworks/saps_scipy.py"}
     }
-  }
+  ]
 }
 ```
 
-Then run:
+## Custom Frameworks
+
+To benchmark your own sparse framework, create a framework wrapper that inherits from `saps_framework.Framework`. The runner loads framework wrappers from the `SAPS_FRAMEWORK` entries in the config, so custom frameworks should usually be supplied through the config file.
 
 ```bash
 pixi run ./bin/run_benchmark.py --config <config.json> --tag suite-test --quick
