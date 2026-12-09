@@ -14,11 +14,6 @@ SparseApplicationBenchmark uses [pixi](https://pixi.sh) for its environments. To
 pixi install
 ```
 
-`pixi.toml` defines the environments:
-
-- **default**: Includes the NumPy, SciPy, pydata/sparse, and GraphBLAS frameworks.
-- **cupy**, **finch**, **galley**, **pytorch**, **scorch**: one environment per optional framework (see [CONTRIBUTING.md](CONTRIBUTING.md#testing-other-frameworks)).
-
 ## Running Benchmarks
 
 Benchmarks can be run using the following command. Runner outputs, including ASV result files and cached datasets, are written under `.saps/outputs/`. 
@@ -27,7 +22,7 @@ Benchmarks can be run using the following command. Runner outputs, including ASV
 pixi run ./bin/run_benchmark.py
 ```
 
-The `--help` flag lists all runner options. Some example invocations are:
+Some example invocations are:
 
 ```bash
 pixi run ./bin/run_benchmark.py --tag suite-test --quick --process-timeout 30
@@ -43,21 +38,19 @@ pixi run ./bin/run_benchmark.py --config competition.config.json --metrics time 
 
 On a Slurm cluster, `scripts/submit-competition.sh` submits the competition as CPU and GPU job arrays and combines their results into one `results.json`.
 
-## SAPS Config
+### Configuration File
 
-`saps.conf.json` is not a complete ASV config file. It is a small SAPS runner config that is translated into an in-memory ASV config by `bin/run_benchmark.py`.
+SAPS config files specify metadata specific to the benchmark run. These files are not complete ASV config files. `bin/run_benchmark.py` translates it into an in-memory ASV config, filling in fields such as `repo`, `benchmark_dir`, and `html_dir` itself. Any ASV fields within the config file are passed through (see the [ASV configuration reference](https://asv.readthedocs.io/en/stable/asv.conf.json.html) for their details).
 
-The ASV fields SAPS supports directly are:
+SAPS-specific settings:
 
-- `environment_type`: ASV environment type for normal benchmark runs. 
-- `install_command`: ASV install command list. 
-- `pythons`: Python versions ASV should use when constructing environments.
-- `saps_dir`: Directory where SAPS writes runner-owned outputs such as machine files and HTML. The SAPS default is `.saps`
-- `env_dir`: Directory where ASV creates benchmark environments. The SAPS default is `.saps/results`.
-- `results_dir`: Directory where ASV writes benchmark results. The SAPS default is `.saps/outputs/results`.
-- `matrix`: ASV environment matrix. This includes package version requirements and listing SAPS frameworks.
-- `include`: ASV explicit environment list. Use this when each environment needs its own dependency set, such as competition runs.
-- `exclude`: ASV matrix exclusion rules.
+- **Runner options**: any `bin/run_benchmark.py` option can be set using its name with underscores
+- **Framework variables**, set in `env_nobuild` of `matrix` or each `include` entry:
+  - `SAPS_FRAMEWORK`: path to the framework wrapper. Required.
+  - `SAPS_REPO_ROOT`: repository root, usually `"."`.
+  - `SAPS_FRAMEWORK_NAME`: framework name in combined competition results. Required and unique for competition runs.
+  - `SAPS_DEVICE`: `cpu` (default) or `gpu`; selects which environments `--device` runs.
+- `SAPS_EDITABLE_GIT`: set in an `include` entry's `env` (not `env_nobuild`) to install a framework from a git checkout, as `<url>@<commit>`.
 
 ```json
 {
@@ -80,15 +73,6 @@ To benchmark your own sparse framework, create a framework wrapper that inherits
 ```bash
 pixi run ./bin/run_benchmark.py --config <config.json> --tag suite-test --quick
 ```
-
-A framework wrapper is responsible for:
-
-- `from_binsparse(array)`: convert SAPS `BinsparseFormat` inputs into framework arrays.
-- `to_binsparse(array)`: convert framework outputs back into `BinsparseFormat`.
-- `compute(array)` and `lazy(array)`: force or preserve evaluation as appropriate for the framework.
-- `replace(arr, old, new)`: return an array with matching values replaced, including implicit sparse values; NaN matches NaN. Leave the input unchanged.
-- `einsum(...)` and Array API operations used by benchmarks.
-- `__getattr__`: commonly used to forward Array API calls to the wrapped module.
 
 See `frameworks/saps_numpy.py`, `frameworks/saps_scipy.py`, and `frameworks/saps_sparse.py` for reference wrappers. Benchmark functions receive this wrapper as their first argument, conventionally named `xp`.
 
