@@ -577,7 +577,10 @@ class CPALSFROSTTGenerator(Generator[CPALSFROSTTDataset]):
         reference = CPALSFROSTTReferenceGenerator().cached_generate(
             ReferenceDataset(dataset)
         )
-        problem.ref_meta = {**problem.ref_meta, **reference.ref_meta}
+        problem.ref_meta = {
+            **(problem.ref_meta or {}),
+            **(reference.ref_meta or {}),
+        }
         return problem
 
     def generate_inputs(self, dataset: CPALSFROSTTDataset) -> DataInstance:
@@ -626,6 +629,7 @@ class CPALSFROSTTReferenceGenerator(ReferenceGenerator[CPALSFROSTTDataset]):
     def generate(self, dataset: ReferenceDataset[CPALSFROSTTDataset]) -> DataInstance:
         problem = CPALSFROSTTGenerator().generate_inputs(dataset.dataset)
         X, *initial = problem.inputs
+        assert problem.ref_meta is not None
         fit = reference_fit(
             X,
             [to_numpy(factor) for factor in initial],

@@ -116,7 +116,11 @@ def test_license_metadata_is_json_ready():
 def test_reference_generators_share_their_sources_license():
     for key, generator in GENERATORS.items():
         if key.endswith("ReferenceGenerator"):
-            source = GENERATORS[key.removesuffix("ReferenceGenerator") + "Generator"]
+            # A benchmark may register its source filtered (CP-ALS by order), but
+            # a reference generator draws on the unfiltered source, so build that.
+            source = type(
+                GENERATORS[key.removesuffix("ReferenceGenerator") + "Generator"]
+            )()
             assert generator.license is source.license, key
             # A reference generator may leave out datasets de-listed from its
             # source, so pair each reference with its dataset by name.
