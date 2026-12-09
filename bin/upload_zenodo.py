@@ -71,10 +71,17 @@ PROJECT_URL = (
 def select_datasets(metadata: dict) -> dict[str, dict[str, Any]]:
     """Group the datasets to publish by generator name.
 
-    Returns ``{generator name: {"generator": ..., "datasets": {key: ...}}}``,
-    where each key is the dataset's manifest key. A dataset's tags include the
-    suites it inherits from its generator and benchmark.
+    Returns ``{generator name: {"generator": ..., "source": ..., "datasets":
+    {key: ...}}}``, where each key is the dataset's manifest key, and
+    ``source`` is the generator whose datasets a reference generator
+    ``<source>_reference`` wraps, or None. A dataset's tags include the suites
+    it inherits from its generator and benchmark.
     """
+    generators = {
+        generator["name"]: generator
+        for benchmark in metadata["benchmarks"]
+        for generator in benchmark["generators"]
+    }
     selected: dict[str, dict[str, Any]] = {}
     for benchmark in metadata["benchmarks"]:
         for generator in benchmark["generators"]:
@@ -86,8 +93,12 @@ def select_datasets(metadata: dict) -> dict[str, dict[str, Any]]:
                     continue
                 if tags.isdisjoint({"suite-standard", "suite-shell"}):
                     continue
+                name = generator["name"]
+                source = None
+                if name.endswith("_reference"):
+                    source = generators.get(name.removesuffix("_reference"))
                 entry = selected.setdefault(
-                    generator["name"], {"generator": generator, "datasets": {}}
+                    name, {"generator": generator, "source": source, "datasets": {}}
                 )
                 entry["datasets"][f"{generator['name']}.{dataset['name']}"] = dataset
     return selected
@@ -375,24 +386,44 @@ def verify_record(zenodo: Zenodo, name: str, record: dict) -> list[str]:
     return []
 
 
-def record_payload(
-    generator: dict,
-    datasets: dict[str, dict],
-    paths: list[str],
-    fallback_creators: list,
-) -> dict:
-    """Build a generator's Zenodo record from its metadata.json entry.
+def _html_paragraphs(paragraphs: list[str]) -> str:
+    return "".join(f"<p>{html.escape(text)}</p>" for text in paragraphs if text)
 
-    ``paths`` are the storage paths of the files in the generator's zip.
+
+def record_payload(
+    entry: dict[str, Any],
+    paths: list[str],
+    creators: list[str],
+) -> dict:
+    """Build a generator's Zenodo record from its `select_datasets` entry.
+
+    ``paths`` are the storage paths of the files in the generator's zip, and
+    ``creators`` the names of the record's creators. The authors of the
+    generator, and of the generator a reference generator wraps, are credited
+    in the record's attribution, and their references are its references.
     """
-    creators = []
-    for author in generator["authors"] or fallback_creators:
-        # Authors read "Name <email>"; Zenodo wants the name in parts.
-        given_name, _, family_name = author.split(" <", 1)[0].rpartition(" ")
+    generator, datasets = entry["generator"], entry["datasets"]
+    generators = [generator, *([entry["source"]] if entry.get("source") else [])]
+    people = []
+    for creator in creators:
+        given_name, _, family_name = creator.rpartition(" ")
         person = {"type": "personal", "family_name": family_name}
         if given_name:
             person["given_name"] = given_name
-        creators.append({"person_or_org": person})
+        people.append({"person_or_org": person})
+    # Authors read "Name <email>"; the record names them without their email.
+    authors = list(
+        dict.fromkeys(
+            author.split(" <", 1)[0]
+            for each in generators
+            for author in each["authors"]
+        )
+    )
+    references = list(
+        dict.fromkeys(
+            reference for each in generators for reference in each["references"]
+        )
+    )
     licenses = {}
     for dataset in datasets.values():
         license = dataset_license(generator, dataset)
@@ -411,7 +442,7 @@ def record_payload(
             if right not in rights:
                 rights.append(right)
     name = generator["name"]
-    paragraphs = [
+    about = [
         generator["description"],
         generator["notes"],
         (
@@ -430,14 +461,37 @@ def record_payload(
             "the SHA-256 of each file's contents, so the version changes exactly "
             "when a file does."
         ),
+    ]
+    attribution = [
         *(
             f"License {spdx}: {license['ref']} {license['notes']}"
             for spdx, license in sorted(licenses.items())
         ),
-        f"AI disclosure: {generator['ai_disclosure']}"
-        if generator.get("ai_disclosure")
-        else "",
+        (
+            f"The code that generated this data was written by {', '.join(authors)} "
+            "for the Sparse Array Programming Suite."
+            if authors
+            else ""
+        ),
+        (
+            "When you use this data, follow the attribution terms of its "
+            "licenses above"
+            + (" and cite the related references below." if references else ".")
+        ),
     ]
+    description = (
+        _html_paragraphs(about) + "<h2>Attribution</h2>" + _html_paragraphs(attribution)
+    )
+    if references:
+        description += (
+            "<h2>Related references</h2><ul>"
+            + "".join(f"<li>{html.escape(reference)}</li>" for reference in references)
+            + "</ul>"
+        )
+    if generator.get("ai_disclosure"):
+        description += _html_paragraphs(
+            [f"AI disclosure: {generator['ai_disclosure']}"]
+        )
     return {
         "access": {"record": "public", "files": "public"},
         "files": {"enabled": True},
@@ -449,18 +503,12 @@ def record_payload(
             "version": record_version(paths),
             "publication_date": dt.date.today().isoformat(),
             "publisher": "Zenodo",
-            "creators": creators,
-            "description": "".join(
-                f"<p>{html.escape(paragraph)}</p>"
-                for paragraph in paragraphs
-                if paragraph
-            ),
+            "creators": people,
+            "description": description,
             "rights": rights,
             # The uploader finds a generator's record by this keyword.
             "subjects": [{"subject": f"saps-generator:{name}"}],
-            "references": [
-                {"reference": reference} for reference in generator["references"]
-            ],
+            "references": [{"reference": reference} for reference in references],
             "related_identifiers": [
                 {
                     "identifier": PROJECT_URL,
@@ -648,8 +696,9 @@ def main(argv: list[str] | None = None, zenodo: Zenodo | None = None) -> int:
         manifest_path=args.manifest, cache_dir=args.cache_dir
     )
     pyproject = tomllib.loads((repo_root() / "pyproject.toml").read_text())
-    # Records of generators that list no authors credit the project's authors.
-    fallback_creators = [author["name"] for author in pyproject["project"]["authors"]]
+    # The project's authors create every record; the generators' authors are
+    # credited in each record's attribution.
+    creators = [author["name"] for author in pyproject["project"]["authors"]]
 
     not_ready = 0
     for name in sorted(selected):
@@ -678,7 +727,7 @@ def main(argv: list[str] | None = None, zenodo: Zenodo | None = None) -> int:
         print(f"{name}: {len(datasets)} datasets, {action}")
         if not args.publish:
             continue
-        payload = record_payload(entry["generator"], datasets, paths, fallback_creators)
+        payload = record_payload(entry, paths, creators)
         record = publish_generator(
             zenodo,
             backend,

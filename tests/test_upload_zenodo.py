@@ -501,3 +501,47 @@ def test_send_retries_dropped_uploads_but_not_posts(uploader, tmp_path, monkeypa
     with pytest.raises(requests.ConnectionError):
         zenodo._send(session, "POST", SERVER)
     assert session.calls == 1
+
+
+def test_payload_credits_generator_authors_and_inherits_source_references(uploader):
+    source = generator_metadata("bfs_toy", "BFS Toy", [])
+    source["authors"] = ["Ada Lovelace <ada@example.com>"]
+    source["references"] = ["A. Source. Graphs."]
+    reference = generator_metadata(
+        "bfs_toy_reference", "BFS Toy Reference", [dataset_metadata("g", [])]
+    )
+    reference["references"] = ["R. Algorithm. BFS."]
+    metadata = {
+        "benchmarks": [
+            {"generators": [source]},
+            {
+                "generators": [
+                    {**reference, "datasets": [dataset_metadata("g", ["suite-shell"])]}
+                ]
+            },
+        ]
+    }
+
+    entry = uploader.select_datasets(metadata)["bfs_toy_reference"]
+    assert entry["source"] is source
+    payload = uploader.record_payload(entry, ["p"], ["Willow Ahrens"])["metadata"]
+
+    assert payload["creators"] == [
+        {
+            "person_or_org": {
+                "type": "personal",
+                "given_name": "Willow",
+                "family_name": "Ahrens",
+            }
+        }
+    ]
+    assert payload["references"] == [
+        {"reference": "R. Algorithm. BFS."},
+        {"reference": "A. Source. Graphs."},
+    ]
+    description = payload["description"]
+    assert "<h2>Attribution</h2>" in description
+    assert "License MIT: SAPS LICENSE" in description
+    assert "written by Ada Lovelace for the Sparse Array" in description
+    assert "ada@example.com" not in description
+    assert "<h2>Related references</h2><ul><li>R. Algorithm. BFS.</li>" in description
