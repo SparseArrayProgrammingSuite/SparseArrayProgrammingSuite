@@ -216,6 +216,7 @@ Freshness is checked for:
 - `statistics.json`: trace-derived tags for datasets selected by the `suite-trace` tag.
 - `manifest.json`: cached dataset digests and freshness records.
 - Remote storage: every manifest record must point to an object that exists in the configured backend.
+- `zenodo.json`: every `standard` and `shell` generator's Zenodo record holds its current data, and reads back correctly.
 
 After changing benchmark code, generator code, metadata, dependency imports, or storage behavior, regenerate the affected artifacts:
 
@@ -272,20 +273,20 @@ Dataset digests should be content hashes of serialized data. Freshness records b
 
 ## Publishing Datasets To Zenodo
 
-`bin/upload_zenodo.py` publishes the cached datasets of the `standard` and `shell` suites, except `standard-long`, to Zenodo, one record per generator. Each record holds one uncompressed zip whose files sit at their storage prefixes, `<generator>/<dataset>/<digest>.bsp.h5`. The uploader stops if any of these datasets has a license that does not allow redistribution, and it skips a generator until every one of its datasets has a fresh manifest record, so run it after a refresh. It finds each file in the cache, downloading it through the storage backend if needed, and publishes a new version of a generator's record only when the generator's digests change. It then writes each dataset's zip URL and byte range into its manifest record as a `zenodo` location, and the published records into `zenodo.json`.
+`bin/upload_zenodo.py` publishes the cached datasets of the `standard` and `shell` suites, except `standard-long`, to Zenodo, one record per generator. Each record holds two files: `<generator>.zip`, an uncompressed zip whose files sit at their storage paths, `<generator>/<dataset>/<digest>.bsp.h5`, and `<generator>.index.json`, which gives each storage path's byte offset and size in the zip, so one dataset can be read without downloading the whole zip. A record's version is not a saps release number but a content hash: the SHA-256 of the zip's file names, sorted and each followed by a newline (`unzip -Z1 <generator>.zip | LC_ALL=C sort | sha256sum`). The names hold each file's digest, so a generator's record gets a new version exactly when its data changes. `zenodo.json` maps each generator to its latest record and version, so a saps release's `zenodo.json` pins the records it uses.
 
-Without `--publish`, it prints the plan. Publishing needs an access token from your Zenodo account settings, and cannot be undone, so try it on the sandbox first with a sandbox token and copies of the manifest and records:
+The uploader stops if any of these datasets has a license that does not allow redistribution, and it skips a generator until every one of its datasets has a fresh manifest record, so run it after a refresh. It finds each file in the cache, downloading it through the storage backend if needed, publishes each generator whose version changed, reads the record back, and updates `zenodo.json`. It never changes `manifest.json`.
+
+Without `--publish`, it prints the plan. Publishing needs an access token from your Zenodo account settings, and cannot be undone, so try it on the sandbox first with a sandbox token and a separate records file:
 
 ```bash
-cp manifest.json /tmp/manifest.json
 ZENODO_TOKEN=... pixi run ./bin/upload_zenodo.py --publish \
-  --server https://sandbox.zenodo.org \
-  --manifest /tmp/manifest.json --records /tmp/zenodo.json \
+  --server https://sandbox.zenodo.org --records /tmp/zenodo.json \
   --generator ode_slicot
 ZENODO_TOKEN=... pixi run ./bin/upload_zenodo.py --publish
 ```
 
-Commit the updated `manifest.json` and `zenodo.json`.
+Commit the updated `zenodo.json`. The freshness tests, which the publish workflow runs, fail until every generator's current data is published.
 
 ## Testing Other Frameworks
 

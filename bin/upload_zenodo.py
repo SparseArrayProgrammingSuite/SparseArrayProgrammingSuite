@@ -2,21 +2,29 @@
 """Publish cached SAPS datasets to Zenodo, one record per generator.
 
 A dataset is published when its generator is cacheable and its tags name the
-standard or shell suite but not standard-long. Each generator's record holds
-one uncompressed zip of its cached HDF5 files, each at its storage prefix
-``<generator>/<dataset>/<digest>.bsp.h5``, so unzipping every record into the
-cache directory fills the cache. For each generator, the uploader:
+standard or shell suite but not standard-long. Each generator's record holds:
+
+- ``<generator>.zip``: the generator's cached HDF5 files, uncompressed, each at
+  its storage path ``<generator>/<dataset>/<sha256>.bsp.h5``, so unzipping every
+  record into the cache directory fills the cache.
+- ``<generator>.index.json``: each storage path's byte range in the zip, as
+  ``{"offset", "size"}``, so one dataset can be read without the whole zip.
+
+A record's version is the SHA-256 of its storage paths, sorted and each
+followed by a newline. The paths hold the SHA-256 of each file, so the version
+changes exactly when the generator's data does. zenodo.json maps each generator
+to its latest record and version. The manifest is only read.
+
+For each generator, the uploader:
 
 1. Asserts that every selected dataset's license allows redistribution.
 2. Skips the generator unless every selected dataset has a manifest record
    that is fresh against metadata.json.
-3. Skips the generator if its published zip already holds the manifest's
-   digests.
+3. Skips the generator if zenodo.json records the version of its datasets.
 4. Otherwise finds each cached file, downloading it through the storage
-   backend if needed, writes the zip, and publishes it as a new version of the
-   generator's record, or as a new record.
-5. Writes each dataset's zip URL and byte range into its manifest record as a
-   ``zenodo`` location, and the published records into zenodo.json.
+   backend if needed, writes the zip and index, publishes them as a new
+   version of the generator's record (or as a new record), reads them back,
+   and records the version in zenodo.json.
 
 Without --publish it only prints the plan.
 """
@@ -30,7 +38,6 @@ import html
 import json
 import os
 import struct
-import subprocess
 import tempfile
 import time
 import tomllib
@@ -113,6 +120,44 @@ def unready_keys(datasets: dict[str, dict], manifest: dict) -> list[str]:
     )
 
 
+def record_version(paths: list[str]) -> str:
+    """The SHA-256 of storage paths, sorted and each followed by a newline.
+
+    For a record, this is what ``unzip -Z1 <zip> | LC_ALL=C sort | sha256sum``
+    prints.
+    """
+    listing = "".join(f"{path}\n" for path in sorted(paths))
+    return hashlib.sha256(listing.encode()).hexdigest()
+
+
+def unpublished(
+    selected: dict[str, dict[str, Any]],
+    manifest: dict,
+    records: dict,
+    backend: StorageBackend,
+) -> list[str]:
+    """Describe the generators whose data differs from their Zenodo records.
+
+    Empty when zenodo.json records, for every selected generator, the version of
+    its datasets' current files, as after a successful --publish.
+    """
+    problems = []
+    for name, entry in sorted(selected.items()):
+        published = records["records"].get(name, {})
+        if unready_keys(entry["datasets"], manifest):
+            problems.append(f"{name}: datasets are missing from the manifest or stale")
+            continue
+        paths = [
+            backend.manifest_record_prefix(key, manifest[key])
+            for key in entry["datasets"]
+        ]
+        if "version" not in published:
+            problems.append(f"{name}: never published")
+        elif published["version"] != record_version(paths):
+            problems.append(f"{name}: record {published['record']} holds other data")
+    return problems
+
+
 def cached_file(backend: StorageBackend, key: str, record: dict) -> Path:
     """Return a manifest record's cached HDF5 file, downloading it if needed."""
     prefix = backend.manifest_record_prefix(key, record)
@@ -189,10 +234,12 @@ def write_json(path: Path, document: dict) -> None:
 class Zenodo:
     """A minimal client for Zenodo's InvenioRDM REST API."""
 
-    def __init__(self, server: str, token: str):
+    def __init__(self, server: str, token: str | None = None):
+        """Without a token, the client can only read public records."""
         self.server = server
         self.session = requests.Session()
-        self.session.headers["Authorization"] = f"Bearer {token}"
+        if token is not None:
+            self.session.headers["Authorization"] = f"Bearer {token}"
         # Zenodo asks API clients to send an identifiable User-Agent.
         self.session.headers["User-Agent"] = "saps-upload-zenodo"
 
@@ -241,29 +288,57 @@ class Zenodo:
             )
         return response.json() if response.content else {}
 
-    def read_range(self, url: str, offset: int, size: int) -> bytes:
-        """Read part of a public file without credentials, as benchmarks will."""
-        response = self._send(
-            requests,
-            "GET",
-            url,
-            headers={
-                "Range": f"bytes={offset}-{offset + size - 1}",
-                "User-Agent": "saps-upload-zenodo",
-            },
-            timeout=300,
-        )
-        if response.status_code != 206:
+    def read(
+        self, record: str, key: str, offset: int | None = None, size: int = 0
+    ) -> bytes:
+        """Read a public file of a record, or ``size`` bytes of it from ``offset``.
+
+        Reads without credentials, as benchmarks will.
+        """
+        url = f"{self.server}/api/records/{record}/files/{key}/content"
+        headers = {"User-Agent": "saps-upload-zenodo"}
+        if offset is not None:
+            headers["Range"] = f"bytes={offset}-{offset + size - 1}"
+        response = self._send(requests, "GET", url, headers=headers, timeout=300)
+        expected = 200 if offset is None else 206
+        if response.status_code != expected:
             raise RuntimeError(
-                f"Range read of {url} returned {response.status_code}, not 206"
+                f"GET {url} returned {response.status_code}, not {expected}"
             )
         return response.content
 
 
+def verify_record(zenodo: Zenodo, name: str, published: dict) -> list[str]:
+    """Read a published record back and describe how it differs from zenodo.json.
+
+    Checks the record's version, that its index lists the files of that
+    version, and that one file in its zip matches the digest in its path.
+    """
+    record = published["record"]
+    version = zenodo.request("GET", f"/records/{record}")["metadata"].get("version")
+    if version != published["version"]:
+        return [f"{name}: record {record} has version {version}"]
+    index = json.loads(zenodo.read(record, f"{name}.index.json"))
+    if record_version(list(index)) != published["version"]:
+        return [f"{name}: the index of record {record} lists other files"]
+    path, location = min(index.items(), key=lambda item: item[1]["size"])
+    data = zenodo.read(record, f"{name}.zip", location["offset"], location["size"])
+    # Storage paths end in "<sha256>.bsp.h5".
+    if hashlib.sha256(data).hexdigest() != path.rsplit("/", 1)[1].split(".", 1)[0]:
+        return [f"{name}: record {record} holds the wrong bytes for {path}"]
+    return []
+
+
 def record_payload(
-    generator: dict, datasets: dict[str, dict], commit: str, fallback_creators: list
+    generator: dict,
+    datasets: dict[str, dict],
+    paths: list[str],
+    fallback_creators: list,
 ) -> dict:
-    """Build a generator's Zenodo record from its metadata.json entry."""
+    """Build a generator's Zenodo record from its metadata.json entry.
+
+    ``paths`` are the storage paths of the files in the generator's zip.
+    """
     creators = []
     for author in generator["authors"] or fallback_creators:
         # Authors read "Name <email>"; Zenodo wants the name in parts.
@@ -295,11 +370,19 @@ def record_payload(
         generator["notes"],
         (
             f"This record holds the cached datasets of the {name} generator of "
-            f"the Sparse Array Programming Suite ({PROJECT_URL}), prepared at "
-            f"commit {commit}. {name}.zip holds {len(datasets)} files, each at "
+            f"the Sparse Array Programming Suite ({PROJECT_URL}). {name}.zip "
+            f"holds {len(datasets)} files, each at "
             f"{name}/<dataset>/<sha256>.bsp.h5: a binsparse HDF5 file whose "
             "inputs and ref_outputs groups hold the dataset's tensors. The zip "
-            "is uncompressed, so each file is a contiguous byte range of it."
+            f"is uncompressed, and {name}.index.json gives each file's offset "
+            "and size in it, so one dataset can be read without the whole zip."
+        ),
+        (
+            "The record's version is the SHA-256 of the zip's file names, "
+            "sorted and each followed by a newline "
+            f"(unzip -Z1 {name}.zip | LC_ALL=C sort | sha256sum). The names hold "
+            "the SHA-256 of each file's contents, so the version changes exactly "
+            "when a file does."
         ),
         *(
             f"License {spdx}: {license['ref']} {license['notes']}"
@@ -315,6 +398,9 @@ def record_payload(
         "metadata": {
             "resource_type": {"id": "dataset"},
             "title": f"Sparse Array Programming Suite: {generator['pretty_name']}",
+            # Versions are content hashes, not saps releases: a generator's
+            # record gets a new version only when its data changes.
+            "version": record_version(paths),
             "publication_date": dt.date.today().isoformat(),
             "publisher": "Zenodo",
             "creators": creators,
@@ -349,24 +435,23 @@ def publish_generator(
     work_dir: Path,
     payload: dict,
 ) -> dict:
-    """Publish one generator's zip and return its zenodo.json record."""
+    """Publish one generator's zip and index; return its zenodo.json entry."""
     name = entry["generator"]["name"]
-    zip_name = f"{name}.zip"
     files = {}
-    keys = {}
     for key in entry["datasets"]:
         record = manifest[key]
-        member = backend.manifest_record_prefix(key, record)
-        files[member] = (cached_file(backend, key, record), record["digest"])
-        keys[member] = key
+        path = backend.manifest_record_prefix(key, record)
+        files[path] = (cached_file(backend, key, record), record["digest"])
     work_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".saps-", dir=work_dir) as staging:
-        zip_path = Path(staging) / zip_name
-        ranges = write_zip(zip_path, files)
-        with zip_path.open("rb") as zip_file:
-            md5 = hashlib.file_digest(zip_file, "md5").hexdigest()
+        uploads = {
+            f"{name}.zip": Path(staging) / f"{name}.zip",
+            f"{name}.index.json": Path(staging) / f"{name}.index.json",
+        }
+        ranges = write_zip(uploads[f"{name}.zip"], files)
+        write_json(uploads[f"{name}.index.json"], ranges)
 
-        published = records["generators"].get(name, {})
+        published = records["records"].get(name, {})
         # Reuse a draft that an interrupted run left behind.
         draft_id = published.get("draft")
         if (
@@ -383,97 +468,59 @@ def publish_generator(
             else:
                 draft = zenodo.request("POST", "/records", json_body=payload)
             draft_id = draft["id"]
-            records["generators"][name] = {**published, "draft": draft_id}
+            records["records"][name] = {**published, "draft": draft_id}
             write_json(records_path, records)
         zenodo.request("PUT", f"/records/{draft_id}/draft", json_body=payload)
         listing = zenodo.request("GET", f"/records/{draft_id}/draft/files")
-        if any(file["key"] == zip_name for file in listing["entries"]):
-            zenodo.request("DELETE", f"/records/{draft_id}/draft/files/{zip_name}")
+        for file in listing["entries"]:
+            if file["key"] in uploads:
+                zenodo.request(
+                    "DELETE", f"/records/{draft_id}/draft/files/{file['key']}"
+                )
         zenodo.request(
-            "POST", f"/records/{draft_id}/draft/files", json_body=[{"key": zip_name}]
+            "POST",
+            f"/records/{draft_id}/draft/files",
+            json_body=[{"key": key} for key in uploads],
         )
-        zenodo.request(
-            "PUT",
-            f"/records/{draft_id}/draft/files/{zip_name}/content",
-            upload=zip_path,
-        )
-        committed = zenodo.request(
-            "POST", f"/records/{draft_id}/draft/files/{zip_name}/commit"
-        )
-        if committed["checksum"] != f"md5:{md5}":
-            raise RuntimeError(
-                f"Zenodo holds {zip_name} with checksum {committed['checksum']}, "
-                f"but the local zip has md5:{md5}"
+        for key, path in uploads.items():
+            zenodo.request(
+                "PUT", f"/records/{draft_id}/draft/files/{key}/content", upload=path
             )
+            committed = zenodo.request(
+                "POST", f"/records/{draft_id}/draft/files/{key}/commit"
+            )
+            with path.open("rb") as file:
+                md5 = hashlib.file_digest(file, "md5").hexdigest()
+            if committed["checksum"] != f"md5:{md5}":
+                raise RuntimeError(
+                    f"Zenodo holds {key} with checksum {committed['checksum']}, "
+                    f"but the local file has md5:{md5}"
+                )
         record_id = zenodo.request(
             "POST", f"/records/{draft_id}/draft/actions/publish"
         )["id"]
 
-    published = {
-        "record": record_id,
-        "url": f"{zenodo.server}/api/records/{record_id}/files/{zip_name}/content",
-        "datasets": {
-            keys[member]: {"digest": files[member][1], **ranges[member]}
-            for member in ranges
-        },
-    }
-    records["generators"][name] = published
+    published = {"record": record_id, "version": payload["metadata"]["version"]}
+    problems = verify_record(zenodo, name, published)
+    if problems:
+        raise RuntimeError("\n".join(problems))
+    records["records"][name] = published
     write_json(records_path, records)
     return published
-
-
-def write_locations(
-    zenodo: Zenodo, manifest_path: Path, name: str, published: dict
-) -> int:
-    """Point the generator's manifest records at its published zip.
-
-    A record gets a location only while its digest matches the published file;
-    the generator's other records lose theirs. Returns how many records changed.
-    """
-    with FileLock(manifest_path.with_suffix(".lock")):
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        changed = {}
-        for key, record in manifest.items():
-            if not key.startswith(f"{name}."):
-                continue
-            file = published["datasets"].get(key)
-            location = None
-            if file is not None and record.get("digest") == file["digest"]:
-                location = {
-                    "url": published["url"],
-                    "offset": file["offset"],
-                    "size": file["size"],
-                }
-            if record.get("zenodo") != location:
-                changed[key] = location
-        if not changed:
-            return 0
-        # Check one file of the zip before pointing benchmarks at it.
-        file = min(published["datasets"].values(), key=lambda file: file["size"])
-        data = zenodo.read_range(published["url"], file["offset"], file["size"])
-        if hashlib.sha256(data).hexdigest() != file["digest"]:
-            raise RuntimeError(f"{published['url']} does not hold the files it should")
-        for key, location in changed.items():
-            if location is None:
-                manifest[key].pop("zenodo", None)
-            else:
-                manifest[key]["zenodo"] = location
-        write_json(manifest_path, manifest)
-        return len(changed)
 
 
 def main(argv: list[str] | None = None, zenodo: Zenodo | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
             "Publish the cached standard and shell datasets to Zenodo, one record "
-            "per generator, and point manifest.json at them. Prints the plan "
+            "per generator, and record them in zenodo.json. Prints the plan "
             "unless --publish is given."
         )
     )
     parser.add_argument(
         "--publish",
         action="store_true",
-        help="Upload and publish, then update the manifest. Needs ZENODO_TOKEN.",
+        help="Upload and publish, then update zenodo.json. Needs ZENODO_TOKEN.",
     )
     parser.add_argument(
         "--generator",
@@ -486,7 +533,7 @@ def main(argv: list[str] | None = None, zenodo: Zenodo | None = None) -> int:
         default=ZENODO_SERVER,
         help=(
             f"Zenodo server (default: {ZENODO_SERVER}). To test, use "
-            "https://sandbox.zenodo.org with its own token, --manifest and --records."
+            "https://sandbox.zenodo.org with its own token and --records."
         ),
     )
     parser.add_argument(
@@ -498,8 +545,8 @@ def main(argv: list[str] | None = None, zenodo: Zenodo | None = None) -> int:
     parser.add_argument(
         "--manifest",
         type=Path,
-        help="Manifest to read and update (default: SAPS_MANIFEST_PATH or "
-        "manifest.json; required with another --server).",
+        default=Path(os.environ.get("SAPS_MANIFEST_PATH") or "manifest.json"),
+        help="Manifest to read (default: SAPS_MANIFEST_PATH or manifest.json).",
     )
     parser.add_argument(
         "--records",
@@ -521,24 +568,19 @@ def main(argv: list[str] | None = None, zenodo: Zenodo | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    # Keep test uploads from writing sandbox URLs into the committed files.
-    if args.server != ZENODO_SERVER and (args.manifest is None or args.records is None):
-        parser.error(
-            f"--manifest and --records are required with --server {args.server}"
-        )
-    manifest_path = args.manifest or Path(
-        os.environ.get("SAPS_MANIFEST_PATH") or "manifest.json"
-    )
+    # Keep test uploads out of the committed zenodo.json.
+    if args.server != ZENODO_SERVER and args.records is None:
+        parser.error(f"--records is required with --server {args.server}")
     records_path = args.records or Path("zenodo.json")
     records = (
         json.loads(records_path.read_text(encoding="utf-8"))
         if records_path.exists()
-        else {"server": args.server, "generators": {}}
+        else {"server": args.server, "records": {}}
     )
     if records["server"] != args.server:
         parser.error(f"{records_path} lists records of {records['server']}")
     metadata = json.loads(args.metadata.read_text(encoding="utf-8"))
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
 
     selected = select_datasets(metadata)
     unknown = sorted(set(args.generator) - selected.keys())
@@ -554,15 +596,8 @@ def main(argv: list[str] | None = None, zenodo: Zenodo | None = None) -> int:
             parser.error("--publish needs a Zenodo access token in ZENODO_TOKEN")
         zenodo = Zenodo(args.server, token)
     backend = build_storage_backend(
-        manifest_path=manifest_path, cache_dir=args.cache_dir
+        manifest_path=args.manifest, cache_dir=args.cache_dir
     )
-    commit = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=repo_root(),
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
     pyproject = tomllib.loads((repo_root() / "pyproject.toml").read_text())
     # Records of generators that list no authors credit the project's authors.
     fallback_creators = [author["name"] for author in pyproject["project"]["authors"]]
@@ -579,39 +614,31 @@ def main(argv: list[str] | None = None, zenodo: Zenodo | None = None) -> int:
                 f"are missing from the manifest or stale, such as {unready[0]}"
             )
             continue
-        published = records["generators"].get(name, {})
-        digests = {key: manifest[key]["digest"] for key in datasets}
-        if {
-            key: file["digest"] for key, file in published.get("datasets", {}).items()
-        } == digests:
+        paths = [backend.manifest_record_prefix(key, manifest[key]) for key in datasets]
+        published = records["records"].get(name, {})
+        if published.get("version") == record_version(paths):
             print(f"{name}: up to date in record {published['record']}")
-        else:
-            action = (
-                f"new version of record {published['record']}"
-                if "record" in published
-                else "new record"
-            )
-            print(f"{name}: {len(datasets)} datasets, {action}")
-            if not args.publish:
-                continue
-            payload = record_payload(
-                entry["generator"], datasets, commit, fallback_creators
-            )
-            published = publish_generator(
-                zenodo,
-                backend,
-                entry,
-                manifest,
-                records,
-                records_path,
-                args.work_dir,
-                payload,
-            )
-            print(f"{name}: published record {published['record']}")
-        if args.publish:
-            changed = write_locations(zenodo, manifest_path, name, published)
-            if changed:
-                print(f"{name}: updated {changed} manifest locations")
+            continue
+        action = (
+            f"new version of record {published['record']}"
+            if "record" in published
+            else "new record"
+        )
+        print(f"{name}: {len(datasets)} datasets, {action}")
+        if not args.publish:
+            continue
+        payload = record_payload(entry["generator"], datasets, paths, fallback_creators)
+        published = publish_generator(
+            zenodo,
+            backend,
+            entry,
+            manifest,
+            records,
+            records_path,
+            args.work_dir,
+            payload,
+        )
+        print(f"{name}: published record {published['record']}")
     if not_ready:
         print(
             f"{not_ready} generators are not ready; refresh the cache with "

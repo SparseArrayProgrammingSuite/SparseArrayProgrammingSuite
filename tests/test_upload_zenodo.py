@@ -2,12 +2,15 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import io
 import json
 import re
 import zipfile
 from pathlib import Path
 
 import pytest
+
+from saps.storage import build_storage_backend
 
 SERVER = "https://zenodo.test"
 MIT = {
@@ -61,6 +64,7 @@ class FakeZenodo:
     def __init__(self):
         self.drafts: dict[str, dict[str, bytes]] = {}
         self.published: dict[str, dict[str, bytes]] = {}
+        self.metadata: dict[str, dict] = {}
         self.writes: list[tuple[str, str]] = []
         self.last_id = 100
 
@@ -71,12 +75,16 @@ class FakeZenodo:
             self.last_id += 1
             self.drafts[str(self.last_id)] = {}
             return {"id": str(self.last_id)}
+        if match := re.fullmatch(r"/records/(\d+)", path):
+            return {"id": match[1], "metadata": self.metadata[match[1]]}
         record_id, rest = re.fullmatch(r"/records/(\d+)/draft(.*)", path).groups()
         if record_id not in self.drafts:
             assert missing_ok
             return None
         files = self.drafts[record_id]
         if rest == "":
+            if method == "PUT":
+                self.metadata[record_id] = json_body["metadata"]
             return {"id": record_id}
         if rest == "/actions/publish":
             self.published[record_id] = self.drafts.pop(record_id)
@@ -84,7 +92,8 @@ class FakeZenodo:
         if rest == "/files":
             if method == "GET":
                 return {"entries": [{"key": key} for key in files]}
-            files[json_body[0]["key"]] = b""
+            for entry in json_body:
+                files[entry["key"]] = b""
             return {}
         key, action = re.fullmatch(r"/files/([^/]+)(/content|/commit)?", rest).groups()
         if method == "DELETE":
@@ -95,11 +104,9 @@ class FakeZenodo:
             return {}
         return {"checksum": f"md5:{hashlib.md5(files[key]).hexdigest()}"}
 
-    def read_range(self, url, offset, size):
-        record_id, key = re.fullmatch(
-            rf"{SERVER}/api/records/(\d+)/files/([^/]+)/content", url
-        ).groups()
-        return self.published[record_id][key][offset : offset + size]
+    def read(self, record, key, offset=None, size=0):
+        data = self.published[record][key]
+        return data if offset is None else data[offset : offset + size]
 
 
 @pytest.fixture
@@ -176,8 +183,16 @@ def arguments(root: Path, *extra: str) -> list[str]:
     ]
 
 
-def zenodo_bytes(zenodo: FakeZenodo, location: dict) -> bytes:
-    return zenodo.read_range(location["url"], location["offset"], location["size"])
+def unpublished(uploader, root: Path) -> list[str]:
+    """What the freshness check would report for the repository at root."""
+    return uploader.unpublished(
+        uploader.select_datasets(json.loads((root / "metadata.json").read_text())),
+        json.loads((root / "manifest.json").read_text()),
+        json.loads((root / "zenodo.json").read_text()),
+        build_storage_backend(
+            manifest_path=root / "manifest.json", cache_dir=root / "cache"
+        ),
+    )
 
 
 def test_selects_standard_and_shell_datasets_except_standard_long(uploader):
@@ -294,59 +309,95 @@ def test_zip_refuses_a_file_that_does_not_match_its_digest(uploader, tmp_path):
         uploader.write_zip(tmp_path / "out.zip", {"g/d/aa.bsp.h5": (path, "aa")})
 
 
-def test_publish_points_manifest_at_each_file_in_its_generator_zip(
-    uploader, repository
-):
+def test_publish_uploads_a_zip_and_index_per_generator(uploader, repository):
+    manifest = (repository / "manifest.json").read_text()
     zenodo = FakeZenodo()
 
     assert uploader.main(arguments(repository, "--publish"), zenodo) == 0
 
-    manifest = json.loads((repository / "manifest.json").read_text())
-    assert zenodo_bytes(zenodo, manifest["graphs.SNAP/small"]["zenodo"]) == (
-        b"small graph"
-    )
-    assert zenodo_bytes(zenodo, manifest["ode.brusselator"]["zenodo"]) == b"ode data"
-    assert "zenodo" not in manifest["graphs.SNAP/huge"]
+    assert (repository / "manifest.json").read_text() == manifest
     records = json.loads((repository / "zenodo.json").read_text())
     assert records["server"] == SERVER
-    assert sorted(records["generators"]) == ["graphs", "ode"]
-    assert all("draft" not in record for record in records["generators"].values())
-    # Unzipping a record reproduces the cache layout.
-    archive = zenodo.published[records["generators"]["graphs"]["record"]]["graphs.zip"]
-    digest = manifest["graphs.SNAP/small"]["digest"]
-    assert list(records["generators"]["graphs"]["datasets"]) == ["graphs.SNAP/small"]
-    member_range = records["generators"]["graphs"]["datasets"]["graphs.SNAP/small"]
-    assert (repository / "cache" / "graphs/SNAP/small" / f"{digest}.bsp.h5").exists()
-    assert (
-        archive[member_range["offset"] : member_range["offset"] + member_range["size"]]
-        == b"small graph"
-    )
+    assert sorted(records["records"]) == ["graphs", "ode"]
+    for name, published in records["records"].items():
+        assert set(published) == {"record", "version"}
+        files = zenodo.published[published["record"]]
+        assert set(files) == {f"{name}.zip", f"{name}.index.json"}
+        index = json.loads(files[f"{name}.index.json"])
+        with zipfile.ZipFile(io.BytesIO(files[f"{name}.zip"])) as archive:
+            assert sorted(index) == sorted(archive.namelist())
+            # The version is the SHA-256 of `unzip -Z1 <zip> | LC_ALL=C sort`.
+            listing = "".join(f"{path}\n" for path in sorted(archive.namelist()))
+        assert published["version"] == hashlib.sha256(listing.encode()).hexdigest()
+        assert zenodo.metadata[published["record"]]["version"] == published["version"]
+        for path, location in index.items():
+            data = files[f"{name}.zip"][
+                location["offset"] : location["offset"] + location["size"]
+            ]
+            assert hashlib.sha256(data).hexdigest() == path.split("/")[-1][:64]
+    # Standard-long datasets stay out of the records.
+    graphs = zenodo.published[records["records"]["graphs"]["record"]]
+    assert [
+        path.split("/")[1:3] for path in json.loads(graphs["graphs.index.json"])
+    ] == [["SNAP", "small"]]
+    assert unpublished(uploader, repository) == []
 
     writes = len(zenodo.writes)
     assert uploader.main(arguments(repository, "--publish"), zenodo) == 0
     assert len(zenodo.writes) == writes
 
 
-def test_republishes_only_generators_whose_digests_changed(uploader, repository):
+def test_republishes_only_generators_whose_data_changed(uploader, repository):
     zenodo = FakeZenodo()
     uploader.main(arguments(repository, "--publish"), zenodo)
-    first = json.loads((repository / "zenodo.json").read_text())["generators"]
-    # Re-caching rewrites manifest records without their Zenodo locations.
+    first = json.loads((repository / "zenodo.json").read_text())["records"]
     store(repository, "graphs.SNAP/small", b"small graph, regenerated")
-    manifest = json.loads((repository / "manifest.json").read_text())
-    del manifest["ode.brusselator"]["zenodo"]
-    (repository / "manifest.json").write_text(json.dumps(manifest))
+    assert unpublished(uploader, repository) == [
+        f"graphs: record {first['graphs']['record']} holds other data"
+    ]
     zenodo.writes.clear()
 
     assert uploader.main(arguments(repository, "--publish"), zenodo) == 0
 
     assert ("POST", f"/records/{first['graphs']['record']}/versions") in zenodo.writes
     assert not any("ode" in path for _, path in zenodo.writes)
-    manifest = json.loads((repository / "manifest.json").read_text())
-    assert zenodo_bytes(zenodo, manifest["graphs.SNAP/small"]["zenodo"]) == (
-        b"small graph, regenerated"
+    records = json.loads((repository / "zenodo.json").read_text())["records"]
+    assert records["ode"] == first["ode"]
+    index = json.loads(
+        zenodo.read(records["graphs"]["record"], "graphs.index.json").decode()
     )
-    assert manifest["ode.brusselator"]["zenodo"]["url"] == first["ode"]["url"]
+    [(path, location)] = index.items()
+    data = zenodo.read(
+        records["graphs"]["record"], "graphs.zip", location["offset"], location["size"]
+    )
+    assert data == b"small graph, regenerated"
+    assert unpublished(uploader, repository) == []
+
+
+def test_verify_record_catches_a_record_with_the_wrong_bytes(uploader, repository):
+    zenodo = FakeZenodo()
+    uploader.main(arguments(repository, "--publish"), zenodo)
+    published = json.loads((repository / "zenodo.json").read_text())["records"]
+    assert uploader.verify_record(zenodo, "ode", published["ode"]) == []
+
+    files = zenodo.published[published["ode"]["record"]]
+    files["ode.zip"] = files["ode.zip"].replace(b"ode data", b"ODE DATA")
+
+    assert uploader.verify_record(zenodo, "ode", published["ode"]) == [
+        f"ode: record {published['ode']['record']} holds the wrong bytes for "
+        + next(iter(json.loads(files["ode.index.json"])))
+    ]
+
+
+def test_never_published_generators_are_reported(uploader, repository):
+    (repository / "zenodo.json").write_text(
+        json.dumps({"server": SERVER, "records": {}})
+    )
+
+    assert unpublished(uploader, repository) == [
+        "graphs: never published",
+        "ode: never published",
+    ]
 
 
 def test_plan_skips_stale_generators_and_writes_nothing(uploader, repository, capsys):
@@ -363,6 +414,6 @@ def test_plan_skips_stale_generators_and_writes_nothing(uploader, repository, ca
     assert not (repository / "zenodo.json").exists()
 
 
-def test_test_servers_need_their_own_manifest_and_records(uploader):
+def test_test_servers_need_their_own_records(uploader):
     with pytest.raises(SystemExit):
         uploader.main(["--server", "https://sandbox.zenodo.org"])

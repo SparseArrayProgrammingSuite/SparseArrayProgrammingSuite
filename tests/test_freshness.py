@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib
+import importlib.util
 import inspect
 import json
 import pkgutil
@@ -196,4 +197,58 @@ def test_manifest_datasets_exist_in_remote_storage():
     assert not missing, (
         "manifest datasets missing or inaccessible in remote storage:\n"
         + "\n".join(missing)
+    )
+
+
+@cache
+def _upload_zenodo():
+    script = ROOT / "bin" / "upload_zenodo.py"
+    spec = importlib.util.spec_from_file_location("upload_zenodo", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_zenodo_records_hold_the_standard_and_shell_datasets():
+    upload_zenodo = _upload_zenodo()
+    assert (ROOT / "zenodo.json").exists(), (
+        "zenodo.json is missing; run ./bin/upload_zenodo.py --publish"
+    )
+    records = _read_json(ROOT / "zenodo.json")
+    assert records["server"] == upload_zenodo.ZENODO_SERVER
+    backend = build_storage_backend(
+        manifest_path=ROOT / "manifest.json",
+        cache_dir=ROOT / ".saps" / "outputs" / "cache",
+    )
+
+    problems = upload_zenodo.unpublished(
+        upload_zenodo.select_datasets(_read_json(ROOT / "metadata.json")),
+        _read_json(ROOT / "manifest.json"),
+        records,
+        backend,
+    )
+
+    assert not problems, (
+        "Zenodo records differ from the manifest; run "
+        "./bin/upload_zenodo.py --publish:\n" + "\n".join(problems)
+    )
+
+
+def test_zenodo_records_serve_their_datasets():
+    upload_zenodo = _upload_zenodo()
+    assert (ROOT / "zenodo.json").exists(), (
+        "zenodo.json is missing; run ./bin/upload_zenodo.py --publish"
+    )
+    records = _read_json(ROOT / "zenodo.json")
+    zenodo = upload_zenodo.Zenodo(records["server"])
+
+    problems = [
+        problem
+        for name, published in sorted(records["records"].items())
+        if "version" in published
+        for problem in upload_zenodo.verify_record(zenodo, name, published)
+    ]
+
+    assert not problems, "Zenodo records do not match zenodo.json:\n" + "\n".join(
+        problems
     )
