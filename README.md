@@ -16,12 +16,12 @@ pixi install
 
 `pixi.toml` defines the environments:
 
-- **default**: the `generate` and `test` features. `generate` pins every package, including indirect dependencies, to an exact version. Dataset freshness hashes include installed dependency versions, so `bin/generate_metadata.py`, `bin/run_benchmark.py --cache-datasets`, and `--trace-statistics` refuse to run unless the installed versions match these pins. `test` adds test and lint tools.
-- **cupy**, **finch**, **galley**, **pytorch**: optional frameworks (see [CONTRIBUTING.md](CONTRIBUTING.md#testing-other-frameworks)).
+- **default**: the `generate` and `test` features. It can run the NumPy, SciPy, pydata/sparse, smart, and GraphBLAS wrappers.
+- **cupy**, **finch**, **galley**, **pytorch**, **scorch**: one environment per optional framework (see [CONTRIBUTING.md](CONTRIBUTING.md#testing-other-frameworks)).
 
 ## Running Benchmarks
 
-The main entry point is `bin/run_benchmark.py`. By default it builds an ASV benchmark matrix using the built-in NumPy, SciPy, and pydata/sparse wrappers in `frameworks/`:
+A benchmark run tests frameworks locally in your current environment. This can be invoked with `bin/run_benchmark.py`. 
 
 ```bash
 pixi run ./bin/run_benchmark.py
@@ -39,7 +39,7 @@ Runner outputs are written under `.saps/outputs/`, including ASV result files an
 
 ## Competition Runs
 
-Use `competition.config.json` to define the frameworks included in a competition run.
+A competition run compares multiple frameworks. Use `competition.config.json` to define the frameworks included in a competition run.
 
 ```bash
 pixi run ./bin/run_benchmark.py \
