@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib
+import importlib.util
 import inspect
 import json
 import pkgutil
@@ -182,7 +183,9 @@ def test_manifest_datasets_are_known_to_benchmark_metadata():
 
 def test_manifest_datasets_exist_in_remote_storage():
     manifest = _read_json(ROOT / "manifest.json")
+    # Every upload is in s3; Zenodo holds only the standard and shell suites.
     backend = build_storage_backend(
+        "s3",
         manifest_path=ROOT / "manifest.json",
         cache_dir=ROOT / ".saps" / "outputs" / "cache",
     )
@@ -197,3 +200,54 @@ def test_manifest_datasets_exist_in_remote_storage():
         "manifest datasets missing or inaccessible in remote storage:\n"
         + "\n".join(missing)
     )
+
+
+@cache
+def _upload_zenodo():
+    script = ROOT / "bin" / "upload_zenodo.py"
+    spec = importlib.util.spec_from_file_location("upload_zenodo", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@cache
+def _zenodo_community() -> tuple:
+    """The Zenodo client and the community's records, listed once."""
+    upload_zenodo = _upload_zenodo()
+    zenodo = upload_zenodo.Zenodo(upload_zenodo.ZENODO_SERVER)
+    return zenodo, upload_zenodo.community_records(zenodo, upload_zenodo.COMMUNITY)
+
+
+def test_zenodo_community_holds_the_standard_and_shell_datasets():
+    upload_zenodo = _upload_zenodo()
+    _, published = _zenodo_community()
+    backend = build_storage_backend(
+        manifest_path=ROOT / "manifest.json",
+        cache_dir=ROOT / ".saps" / "outputs" / "cache",
+    )
+
+    problems = upload_zenodo.unpublished(
+        upload_zenodo.select_datasets(_read_json(ROOT / "metadata.json")),
+        _read_json(ROOT / "manifest.json"),
+        published,
+        backend,
+    )
+
+    assert not problems, (
+        "Zenodo records lack the manifest's data; run "
+        "./bin/upload_zenodo.py --publish:\n" + "\n".join(problems)
+    )
+
+
+def test_zenodo_records_serve_their_datasets():
+    upload_zenodo = _upload_zenodo()
+    zenodo, published = _zenodo_community()
+
+    problems = [
+        problem
+        for name, record in sorted(published.items())
+        for problem in upload_zenodo.verify_record(zenodo, name, record)
+    ]
+
+    assert not problems, "Zenodo records are damaged:\n" + "\n".join(problems)

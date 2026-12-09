@@ -508,7 +508,6 @@ _MATRICES: list[SuiteSparseDataset] = [
         "SNAP/cit-Patents",
         "SNAP/com-Amazon",
         "SNAP/com-DBLP",
-        "SNAP/com-Friendster",
         "SNAP/com-LiveJournal",
         "SNAP/com-Orkut",
         "SNAP/com-Youtube",
@@ -614,6 +613,8 @@ _MATRICES += [
     SuiteSparseDataset(f"GAP/GAP-{name}", suites=["standard-long"])
     for name in ["road", "twitter", "web", "kron", "urand"]
 ]
+# com-Friendster, the largest SNAP graph, is read only by standard-long benchmarks.
+_MATRICES += [SuiteSparseDataset("SNAP/com-Friendster", suites=["standard-long"])]
 
 
 class SuiteSparseMatrixGenerator(Generator[SuiteSparseDataset]):
