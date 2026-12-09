@@ -277,13 +277,13 @@ Dataset digests should be content hashes of serialized data. Freshness records b
 
 The uploader stops if any of these datasets has a license that does not allow redistribution, and it skips a generator until every one of its datasets has a fresh manifest record, so run it after a refresh. It finds each file in the cache, downloading it through the storage backend if needed, publishes a new version of each generator's record whose version changed, or a new record in the community, and reads the record back. It never changes `manifest.json`. Later versions inherit their record's community. The community's owners and curators add new records directly; for anyone else, the uploader stops after publishing a new record until a curator accepts it, since it could not find the record otherwise. An interrupted upload resumes a pending new version, but a new record's leftover draft must be deleted on Zenodo.
 
-Without `--publish`, it prints the plan. Publishing needs an access token from your Zenodo account settings, and cannot be undone, so try it on the sandbox first with a sandbox token and a community you create there:
+Without `--publish`, it prints the plan. Publishing needs an access token from your Zenodo account settings, and cannot be undone, so try it on the sandbox first with a sandbox token (message willow for access to the sandbox array community or create a new one and pass it in with `--community`):
 
 ```bash
-ZENODO_TOKEN=... pixi run ./bin/upload_zenodo.py --publish \
-  --server https://sandbox.zenodo.org --community <your sandbox community> \
+ZENODO_TOKEN=$(<~/.zenodo-sandbox-token) pixi run ./bin/upload_zenodo.py --publish \
+  --server https://sandbox.zenodo.org\
   --generator ode_slicot
-ZENODO_TOKEN=... pixi run ./bin/upload_zenodo.py --publish
+ZENODO_TOKEN=$(<~/.zenodo-token) pixi run ./bin/upload_zenodo.py --publish
 ```
 
 The freshness tests, which the publish workflow runs, fail until every generator's current data is published.
