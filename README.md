@@ -528,6 +528,20 @@ and diagnostics appear once in top-level tables. Machine references resolve
 through `machines.json`. Source file paths are relative to `run_directory`.
 Use `--metadata PATH` to combine against a different metadata file.
 
+Run directories are not committed. Once a run finishes, upload its combined
+files to S3, which records their public URLs in `history.json`, and commit
+`history.json`:
+
+```bash
+AWS_PROFILE=dataset-upload pixi run ./bin/upload_results.py
+```
+
+The script uploads the highest-numbered run unless given `--run-directory`,
+writing `results.json` and `machines.json` to
+`s3://sparse-array-programming-suite/competition/run_<job-id>/`. It needs
+credentials with write access to the bucket. Uploading a run again replaces its
+entry in `history.json`.
+
 Diagnostics retain ASV's `errcode`, `stderr`, parameter names, start time, and
 duration. ASV reports these per benchmark invocation, potentially covering
 multiple datasets; those results share a diagnostic reference. Resume preserves

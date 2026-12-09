@@ -4,6 +4,8 @@
 .python-version
 results/*
 .saps/*
+# Competition runs are uploaded to S3 with bin/upload_results.py; see history.json.
+competition/run_*/
 *.lock
 
 # Byte-compiled / optimized / DLL files
