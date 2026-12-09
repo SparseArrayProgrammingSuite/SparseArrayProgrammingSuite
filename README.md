@@ -16,18 +16,18 @@ pixi install
 
 `pixi.toml` defines the environments:
 
-- **default**: the `generate` and `test` features. It can run the NumPy, SciPy, pydata/sparse, smart, and GraphBLAS wrappers.
+- **default**: Includes the NumPy, SciPy, pydata/sparse, and GraphBLAS frameworks.
 - **cupy**, **finch**, **galley**, **pytorch**, **scorch**: one environment per optional framework (see [CONTRIBUTING.md](CONTRIBUTING.md#testing-other-frameworks)).
 
 ## Running Benchmarks
 
-A benchmark run tests frameworks locally in your current environment. This can be invoked with `bin/run_benchmark.py`. 
+Benchmarks can be run using the following command. Runner outputs, including ASV result files and cached datasets, are written under `.saps/outputs/`. 
 
 ```bash
 pixi run ./bin/run_benchmark.py
 ```
 
-The `--help` flag list all runner options. Some example invocations are:
+The `--help` flag lists all runner options. Some example invocations are:
 
 ```bash
 pixi run ./bin/run_benchmark.py --tag suite-test --quick --process-timeout 30
@@ -35,21 +35,16 @@ pixi run ./bin/run_benchmark.py --tag suite-standard --metrics time peakmem
 pixi run ./bin/run_benchmark.py --re bfs --no-re toy
 ```
 
-Runner outputs are written under `.saps/outputs/`, including ASV result files and cached datasets.
-
-## Competition Runs
-
-A competition run compares multiple frameworks. Use `competition.config.json` to define the frameworks included in a competition run.
+To run a competition, pass the `competition.config.json` config as input. 
 
 ```bash
-pixi run ./bin/run_benchmark.py \
-  --config competition.config.json \
-  --metrics time peakmem
+pixi run ./bin/run_benchmark.py --config competition.config.json --metrics time peakmem
 ```
+
 
 ## Custom Frameworks
 
-To benchmark your own sparse framework, create a framework wrapper that inherits from `saps_framework.Framework`. The runner loads framework wrappers from the `SAPS_FRAMEWORK` entries in the ASV matrix, so custom frameworks should usually be supplied through `saps.conf.json`:
+To benchmark your own sparse framework, create a framework wrapper that inherits from `saps_framework.Framework`. The runner loads framework wrappers from the `SAPS_FRAMEWORK` entries in the config, so custom frameworks should usually be supplied through the config file:
 
 ```json
 {
@@ -66,7 +61,7 @@ To benchmark your own sparse framework, create a framework wrapper that inherits
 Then run:
 
 ```bash
-pixi run ./bin/run_benchmark.py --config saps.conf.json --tag suite-test --quick
+pixi run ./bin/run_benchmark.py --config <config.json> --tag suite-test --quick
 ```
 
 A framework wrapper is responsible for:
