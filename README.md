@@ -28,7 +28,8 @@ To run a competition, pass the `competition.config.json` config as input.
 pixi run ./bin/run_benchmark.py --config competition.config.json --metrics time peakmem
 ```
 
-On a Slurm cluster, `scripts/submit-competition.sh` submits the competition as CPU and GPU job arrays and combines their results into one `results.json`.
+> [!WARNING]
+> Running a full competition serially on a single core takes about 1000 hours of compute. Use the [Slurm scripts](scripts/submit-competition.sh), or split the run across processes with `--chunk-count` and `--chunk-index`.
 
 ### Configuration File
 
@@ -56,6 +57,8 @@ SAPS-specific settings:
   ]
 }
 ```
+
+
 
 ## Custom Frameworks
 
