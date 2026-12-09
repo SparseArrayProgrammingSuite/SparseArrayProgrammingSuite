@@ -29,7 +29,7 @@ pixi run ./bin/run_benchmark.py --config competition.config.json --metrics time 
 ```
 
 > [!WARNING]
-> Running a full competition serially on a single core takes about 1000 hours of compute. Use the [Slurm scripts](scripts/submit-competition.sh), or split the run across processes with `--chunk-count` and `--chunk-index`.
+> Running a full competition serially on a single core takes about 1000 hours of compute. Use the [Slurm scripts](scripts/submit-competition.sh) for chunking.
 
 ### Configuration File
 
