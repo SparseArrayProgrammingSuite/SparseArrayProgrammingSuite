@@ -178,3 +178,7 @@ cython_debug/
 .pixi/
 *.egg-info
 pixi.lock
+
+# Competition run directories. Combined results live in remote storage and
+# competition/manifest.json; see scripts/competition_results.py.
+competition/run_*/

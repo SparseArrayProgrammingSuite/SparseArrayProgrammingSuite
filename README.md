@@ -305,6 +305,11 @@ competition/run_<cpu-array-job-id>/
   machines.json   # machine descriptions, indexed by ID
 ```
 
+Run directories are not committed. The combined `results.json` and
+`machines.json` are kept in the dataset bucket instead, and git tracks only
+`competition/manifest.json`, which records each run's files by SHA-256 (see
+[Sharing competition results](#sharing-competition-results)).
+
 Slurm benchmark environments and pip/virtualenv caches live under
 `$TMPDIR/saps-competition-<job-id>-<task-index>/` on the assigned node. The wrapper
 requests 50 GB of local temporary disk per node with `--tmp=50G`. These files are
@@ -527,6 +532,34 @@ Framework definitions, source information (including commit and environment),
 and diagnostics appear once in top-level tables. Machine references resolve
 through `machines.json`. Source file paths are relative to `run_directory`.
 Use `--metadata PATH` to combine against a different metadata file.
+
+### Sharing competition results
+
+Combined results are too large for git. Once a run has finished and been
+combined, upload its `results.json` and `machines.json` to the dataset bucket
+and commit the manifest entry that names them. Uploading needs write
+credentials, such as the `dataset-upload` AWS profile the Slurm scripts use:
+
+```bash
+AWS_PROFILE=dataset-upload pixi run ./scripts/competition_results.py upload competition/run_12345
+git add competition/manifest.json
+```
+
+Without a run directory, `upload` takes the highest-numbered run. Each file is
+stored at `competition/<run>/<sha256>/<file>`, so uploading a newer combination
+of a run never replaces the version an older commit's manifest names.
+
+To fetch the results of every run listed in the manifest, or of named runs,
+into `competition/<run>/` (reading needs no credentials):
+
+```bash
+pixi run ./scripts/competition_results.py download
+pixi run ./scripts/competition_results.py download run_12345
+```
+
+Files that already match the manifest are not downloaded again.
+`scripts/list_failed_benchmarks.py` downloads the listed runs itself when it is
+given no results files.
 
 Diagnostics retain ASV's `errcode`, `stderr`, parameter names, start time, and
 duration. ASV reports these per benchmark invocation, potentially covering
