@@ -205,8 +205,17 @@ _NUMPY_FALLBACKS = {
     "sort",
     "take",
 }
-
-
+def _row_nnz_stats(array):
+    if getattr(array, "ndim", None) != 2:
+        return None
+    nrows = array.shape[0]
+    if nrows == 0:
+        return None
+    if hasattr(array, "asformat"):
+        counts = np.bincount(array.asformat("coo").coords[0], minlength=nrows)
+    else:
+        counts = np.count_nonzero(array, axis=1)
+    return {"max_nnz_per_row": int(counts.max()), "mean_nnz_per_row": float(counts.mean()), "std_nnz_per_row": float(counts.std())}
 def _fill_is_nonzero(value) -> bool:
     if value is None:
         return False
@@ -797,6 +806,7 @@ class TaggerFramework(Framework):
             "nnz": nnz,
             "sparsity": sparsity,
             "sparsity_factor": sparsity_factor,
+            "row_nnz": _row_nnz_stats(array),
             "fill_value": fill_value,
             "elementwise_ops_since_reduction": elementwise_ops_since_reduction,
         }
