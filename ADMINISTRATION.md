@@ -1,129 +1,40 @@
 # SparseAutoschedulingBenchmark: Administrator Guide
 
-## Competition Runs
+This guide covers maintaining the suite's data and running competitions. It uses three terms:
 
-1. **Config**: Use `competition.config.json` to define the frameworks included in a competition run. It uses ASV-native `include` entries so every framework can pin a different set of dependencies. 
-  - A framework needs a GPU when its `include` entry in `competition.config.json` sets `"SAPS_DEVICE": "gpu"` in `env_nobuild`; entries without it run on CPU.
-  - A framework can run on both devices by appearing twice, once with and once without `SAPS_DEVICE`, as PyTorch does with the names `pytorch` and `pytorch-gpu`.
-
-2. **Execution**: The competition config selects the standard datasets and uses one timing round per benchmark, with ASV's normal repeated measurements. The launcher submits a 128-task CPU array and a 32-task GPU array, so it holds fewer GPU nodes, with a twelve-hour time limit per task (set `SAPS_CHUNK_COUNT` and `SAPS_GPU_CHUNK_COUNT` to change the sizes). Each task runs a deterministic set of the selected datasets. 
-  
-  - On Slurm, submit a competition with the launcher.
-
-    ```bash
-    scripts/submit-competition.sh
-    # Training set, as smaller arrays:
-    SAPS_CHUNK_COUNT=8 SAPS_GPU_CHUNK_COUNT=4 scripts/submit-competition.sh --tag suite-train
-    ```
-
-  - It submits two arrays that share one run directory, a final job combines both arrays' results.
-    - `scripts/competition-cpu.slurm` runs the CPU frameworks on CPU nodes 
-    - `scripts/competition-gpu.slurm` runs the GPU frameworks on GPU nodes (a whole V100 node, `--gres=gpu:V100:2 --exclusive`). 
-  - Slurm stdout and stderr logs go to the directory where you submit the job: `competition-cpu-%A_%a.log`, `competition-gpu-%A_%a.log`, `competition-combine-%j.log`, `upload-%A_%a.log`, `trace-%A_%a.log`, or `finalize-metadata-%j.log`. 
-
-  - The competition scripts email `ahrens@gatech.edu` when the array finishes or fails. Notifications cover the whole array. Override the recipient at submission with `sbatch --mail-user=you@example.com scripts/competition-cpu.slurm`, or edit the `#SBATCH --mail-user` line in both wrappers.
-
-  - Normal timing runs exit successfully after saving results even when individual benchmarks fail or time out; their failures remain in the saved diagnostics and the printed failure count. Harness errors such as environment installation or result-writing failures still produce a nonzero exit status. Correctness-check, dataset-caching, and tracing modes retain their stricter exit behavior.
-
-  - Slurm benchmark environments and pip/virtualenv caches live under `$TMPDIR/saps-competition-<job-id>-<task-index>/` on the assigned node. The wrapper requests 50 GB of local temporary disk per node with `--tmp=50G`. These files are removed by Slurm when the job ends and rebuilt when resuming; saved results stay in the run directory. This avoids filling the shared scratch file-count quota with separate Python installations for every task. Older runs may still have `task_*/env` directories on shared storage. Delete those environment directories only after their jobs have stopped; retain the result directories for resume. 
-
-  - Dataset inputs use the repository's shared `.saps/outputs/cache`, across runs, tasks, frameworks, uploads, and statistics tracing. Nodes using the same shared checkout reuse the same cache. Set `SAPS_CACHE_DIR` before launching the runner to use a different shared directory; it is independent of `--saps-dir` and chunk selection. Cache files are named by content hash, and downloads are verified before being published atomically. Concurrent requests for the same cache file wait on a file lock and reuse the first completed download; different datasets can download in parallel.
-
-3. **Results**: 
-  - Each finishing task refreshes the combined files with the results saved so far. To rebuild the highest-numbered Slurm run, run from the repository root:
-
-    ```bash
-    pixi run ./scripts/combine_competition_results.py
-    ```
-
-  - Once a run finishes, upload its combined files to S3, which records their public URLs in `history.json`, and commit `history.json`. The script uploads the highest-numbered run unless given `--run-directory`,
-writing `results.json` and `machines.json` to `s3://sparse-array-programming-suite/competition/run_<job-id>/`. It needs credentials with write access to the bucket. Uploading a run again replaces its entry in `history.json`.
-
-    ```bash
-    AWS_PROFILE=dataset-upload pixi run ./bin/upload_results.py
-    ```
-
-
-4. **Diagnostics**: ASV reports `errcode`, `stderr`, parameter names, start time, and duration per benchmark invocation The runner saves each dataset's status in `saps.runs[].parameter_statuses`; the combined results expose the status and phase directly:
-
-- `ok`: a finite result with no reported failure.
-- `skipped`: the framework or benchmark skipped this dataset.
-- `failed`: an exception, failed correctness check, or nonfinite result.
-- `measurement_timeout`: warmup and measurements exceeded `measurement_timeout`,
-  or the ASV process timed out during the measurement phase.
-- `setup_timeout`: the ASV process timed out before measurements started.
-- `teardown_timeout`: the ASV process timed out during checks, cleanup, or result
-  finalization.
-
-
-5. **Resume a run**: To continue a Slurm run, submit the same array shape and configuration with its existing run directory. Competition runs filter out dataset/metric entries that already have saved results for each environment. Only missing or null results run again. Results are saved after each environment; work interrupted before it was saved runs again. New jobs use their own submission-directory logs while continuing results in the original run directory.
-
-  ```bash
-  SAPS_CHUNK_COUNT=128 SAPS_GPU_CHUNK_COUNT=32 scripts/submit-competition.sh --resume competition/run_12345
-  # Or rerun part of one array; SAPS_CHUNK_COUNT keeps the original chunking:
-  SAPS_CHUNK_COUNT=128 sbatch --array=19-23 scripts/competition-cpu.slurm \
-    --resume competition/run_12345
-  # SAPS_GPU_CHUNK_COUNT does the same for the GPU array:
-  SAPS_GPU_CHUNK_COUNT=32 sbatch --array=3 scripts/competition-gpu.slurm \
-    --resume competition/run_12345
-  ```
+- **Freshness**: a hash that records which code produced a generated file. Data whose freshness no longer matches the code is stale.
+- **Dataset upload**: generating datasets and storing them in S3, recorded in `manifest.json`. Only stale or missing datasets are rebuilt.
+- **Refresh**: the full pipeline. It regenerates metadata, uploads datasets, traces statistics, and merges the results back into metadata.
 
 ## Freshness
 
-SAPS records freshness so generated artifacts can be checked against the code that produced them. Freshness includes:
+Every benchmark, generator, and dataset has a freshness hash, computed from:
 
-- The source file containing the benchmark, generator, or dataset class.
-- The hash of local source files imported by that class.
-- External dependency module names.
-- External dependency names and installed dependency versions in the freshness hash.
+- the source file that defines its class,
+- the local source files that file imports,
+- the names and installed versions of its external dependencies.
 
-Freshness is checked for:
+The hash is recorded in, and checked against:
 
-- `metadata.json`: benchmark, generator, and dataset metadata.
-- `statistics.json`: trace-derived tags for datasets selected by the `suite-trace` tag.
-- `manifest.json`: cached dataset digests and freshness records.
-- Remote storage: every manifest record must point to an object that exists in the configured backend.
+| File | Contents |
+| --- | --- |
+| `metadata.json` | Benchmark, generator, and dataset metadata. |
+| `statistics.json` | Trace-derived tags for datasets in the `suite-trace` suite. |
+| `manifest.json` | Digests of uploaded datasets. Every record must point to an object that exists in remote storage. |
 
-After changing benchmark code, generator code, metadata, dependency imports, or storage behavior, regenerate the affected artifacts:
+Changing benchmark code, generator code, imports, or dependency versions makes the affected records stale. Fix them with a [refresh](#refresh), or with [`mark_fresh.py`](#marking-existing-data-fresh) if the change does not affect the output. Never edit freshness hashes by hand.
 
-```bash
-pixi run ./bin/generate_metadata.py
-pixi run ./bin/run_benchmark.py --trace-statistics --tag suite-trace --process-timeout 30 --show-stderr
-pixi run ./bin/generate_metadata.py --statistics statistics.json
-pixi run ./bin/run_benchmark.py --cache-datasets
-```
-
-Do not edit freshness hashes by hand.
+Benchmark runs do not check freshness. They download whatever digest the manifest records and verify its checksum. A missing manifest entry fails setup and tells you to run `--cache-datasets`. Normal runs never regenerate data or write to the manifest.
 
 ## Dataset Upload
 
+`run_benchmark.py --cache-datasets` generates each dataset, uploads it, and records it in `manifest.json`. It skips datasets whose manifest entry already matches the current file and freshness. Only datasets in the `standard`, `standard-long`, `shell`, or `test` suites are uploaded.
 
+Digests are content hashes of the serialized data. Freshness lives only in the manifest, so a new freshness hash on unchanged data does not create a new remote object.
 
-## Refresh Workflow And Dataset Uploads
+### AWS credentials
 
-The refresh launcher uploads datasets in one pass on the `cpu-large` partition,
-as an eight-task array with 24 CPUs and 720G per task for up to three days.
-Each dataset process is capped at 680G, so an oversized dataset fails with
-`MemoryError` instead of getting the task killed and skipping the rest of its
-chunk. Override the defaults with `SAPS_UPLOAD_CHUNK_COUNT`, `SAPS_UPLOAD_CPUS`,
-`SAPS_UPLOAD_MEMORY`, and `SAPS_UPLOAD_MEMORY_LIMIT`. Tracing waits for every
-upload task to succeed.
-
-`--cache-datasets` skips the `standard-long` suite, whose datasets take hours
-each to prepare. Cache them by selecting the suite explicitly, with a longer
-`--process-timeout`:
-
-```bash
-pixi run ./bin/run_benchmark.py --cache-datasets --tag suite-standard-long --process-timeout 28800
-```
-
-Uploads use the `dataset-upload` AWS profile, which must hold long-lived
-access keys with write access to the bucket. Uploads run for days, longer
-than any SSO session lasts, so the launcher refuses an SSO profile and
-temporary keys with an `aws_session_token`, such as those copied from the AWS
-access portal. Create IAM user access keys (IDs starting with `AKIA`). It prompts
-for keys if the profile has none, and checks them before submitting. Keep the
-keys readable only by you:
+Uploads use the `dataset-upload` AWS profile, which needs write access to the `sparse-array-programming-suite` bucket. Uploads run for days, longer than any SSO session. Use long-lived IAM user access keys (IDs start with `AKIA`), not SSO or temporary keys with an `aws_session_token`. The refresh launcher refuses both kinds.
 
 ```bash
 aws configure --profile dataset-upload
@@ -131,139 +42,191 @@ chmod 700 ~/.aws
 chmod 600 ~/.aws/credentials ~/.aws/config
 ```
 
-Pass `--with-competition` to `scripts/submit-refresh-jobs.sh` to also submit a
-competition run once the upload/trace/merge chain finishes successfully
-(`scripts/submit-competition.sh --after <merge job>`), instead of submitting
-it separately:
+### Running an upload
+
+Uploads normally run as part of a [refresh](#refresh). To run one by hand, for example on a single dataset:
 
 ```bash
-scripts/submit-refresh-jobs.sh --with-competition
-```
-
-The repository has a manually dispatched GitHub Actions workflow named `refresh`
-that can regenerate the large derived artifacts in CI. We typically use it
-before publishing a version, to stay in sync with changes to benchmark metadata,
-trace behavior, generator output, dependency-sensitive freshness, or
-storage behavior enough that local regeneration is inconvenient or likely to
-differ from CI.
-
-The refresh workflow does three things:
-
-- Builds `metadata.json` once for filtering and again after tracing to fold in fresh statistics tags.
-- Runs trace statistics in four chunks, then merges the chunks into `statistics.json`.
-- Runs dataset caching/upload in four chunks, then merges the chunks into `manifest.json`.
-
-The data jobs use the configured S3 backend and bucket from `.github/workflows/refresh.yml`. Public dataset reads do not need credentials, but uploads do need the repository AWS secrets. The workflow uploads generated JSON as GitHub Actions artifacts:
-
-- `saps-metadata`: generated `metadata.json`.
-- `saps-metadata-final`: generated `metadata.json` with fresh statistics tags folded in.
-- `saps-statistics-final`: merged `statistics.json`.
-- `saps-manifest-final`: merged `manifest.json`.
-
-After the workflow finishes, download the final artifacts, replace the corresponding files in the PR, and run the freshness tests locally:
-
-```bash
-pixi install
-pixi run pytest -m freshness tests/test_freshness.py
-```
-
-Do not commit `.saps/outputs/cache`, `.saps/outputs/results`, or trace scratch output. Only commit the source changes and the refreshed JSON files.
-
-Run the uploader.
-
-```bash
+AWS_PROFILE=dataset-upload \
 REMOTE_STORAGE_BACKEND=s3 \
 REMOTE_STORAGE_BUCKET=sparse-array-programming-suite \
-AWS_ACCESS_KEY_ID=... \
-AWS_SECRET_ACCESS_KEY=... \
-AWS_DEFAULT_REGION=us-east-1 \
-  pixi run ./bin/run_benchmark.py --cache-datasets
+  pixi run ./bin/run_benchmark.py --cache-datasets --re '^gcare_graph$'
 ```
 
-Dataset digests should be content hashes of serialized data. Freshness records belong in manifest metadata; they should not force a new remote object when the data bytes have not changed.
+`--cache-datasets` skips the `standard-long` suite by default, because each of its datasets takes hours to prepare. Select it explicitly and give it a longer timeout:
 
+```bash
+pixi run ./bin/run_benchmark.py --cache-datasets --tag suite-standard-long --process-timeout 28800
+```
 
-## dataset
-Benchmark runs use the manifest's recorded digest without comparing source paths
-or freshness hashes against the benchmark environment. Freshness is checked by
-the dataset refresh/upload workflow. Downloaded files still have their checksums
-verified before entering the shared cache. Missing manifest entries or unavailable
-prepared data fail setup with an instruction to run `--cache-datasets`; normal
-runs never regenerate cacheable inputs or write manifest metadata.
+### Marking existing data fresh
 
-Prune unused manifest entries using `metadata.json` as the source of truth:
+When a source change leaves the generated data unchanged, or a source can no longer be downloaded, re-stamp the existing records instead of regenerating them. Select datasets with `--tag`, `--no-tag`, `--re`, and `--no-re`, as with `run_benchmark.py`:
+
+```bash
+pixi run ./bin/generate_metadata.py
+pixi run ./bin/mark_fresh.py --re '^suitesparse_matrix$' --dry-run
+pixi run ./bin/mark_fresh.py --re '^suitesparse_matrix$'
+pixi run ./bin/generate_metadata.py --statistics statistics.json
+```
+
+- Only manifest entries already uploaded for the same source file are marked. Datasets that were never cached are listed and left for `--cache-datasets`.
+- Trace records in `statistics.json` are re-stamped too, including those of uncached generators. The last command folds their statistics tags back into metadata.
+
+### Pruning the manifest
+
+Remove manifest entries that are no longer in `metadata.json`, or that belong only to generators with `cacheable: false`. Regenerate metadata first if benchmark definitions changed.
 
 ```bash
 pixi run ./bin/prune_manifest.py --dry-run
 pixi run ./bin/prune_manifest.py
 ```
 
-The script removes entries absent from metadata or belonging only to generators
-with `cacheable: false`, preserving retained records regardless of freshness.
-Regenerate metadata first if benchmark definitions have changed. Use `--metadata`
-and `--manifest` for alternate files; the manifest also honors `SAPS_MANIFEST_PATH`.
-Pruning does not delete local cache files or remote objects.
+Use `--metadata` and `--manifest` (or `SAPS_MANIFEST_PATH`) to point at other files. Pruning does not delete local cache files or remote objects.
 
-When a source change leaves generated data unchanged, or a source can no longer
-be downloaded, mark the existing uploads as current instead of regenerating them.
-Select datasets with `--tag`, `--no-tag`, `--re`, and `--no-re`, as for
-`run_benchmark.py`:
+### One-time cache migrations
+
+Caches written by older versions need to be rebuilt once, from the repository root, with the upload credentials above.
+
+- **G-CARE**: the shell generator now caches graphs, queries, and ground-truth counts together under `gcare/` in the cache directory.
+
+  ```bash
+  pixi run ./bin/run_benchmark.py --cache-datasets --re '^gcare_graph$'
+  ```
+
+- **SuiteSparse**: `suitesparse_matrix_shell` now stores each matrix once with all of its compatible RHS vectors, instead of one entry per RHS.
+
+  ```bash
+  pixi run ./bin/generate_metadata.py
+  pixi run ./bin/run_benchmark.py --cache-datasets --re '^suitesparse_matrix_shell$'
+  ```
+
+## Refresh
+
+A refresh brings `metadata.json`, `manifest.json`, and `statistics.json` back in line with the code. Run one after changing benchmarks, generators, dependencies, or storage behavior, and before publishing a version. It runs these steps:
+
+1. Generate `metadata.json` with current freshness hashes.
+2. Upload stale or missing datasets, in chunks.
+3. Trace statistics in chunks. This starts only after every upload chunk succeeds.
+4. Merge the statistics chunks and regenerate `metadata.json` with the new statistics tags.
+
+The same steps without chunking, run locally:
 
 ```bash
 pixi run ./bin/generate_metadata.py
-pixi run ./bin/mark_fresh.py --re '^suitesparse_matrix$' --dry-run
-pixi run ./bin/mark_fresh.py --re '^suitesparse_matrix$'
-```
-
-Only entries that already have an uploaded digest for the same source file are
-marked. Entries that were never cached are listed and left for `--cache-datasets`.
-
-The same selection also restamps trace records in `statistics.json` (or
-`--statistics`), including those for uncached generators, so their statistics
-tags survive the source change. Fold them back into metadata afterwards:
-
-```bash
+pixi run ./bin/run_benchmark.py --cache-datasets
+pixi run ./bin/run_benchmark.py --trace-statistics --tag suite-trace --process-timeout 30 --show-stderr
 pixi run ./bin/generate_metadata.py --statistics statistics.json
 ```
 
-Generators marked `cacheable = False` still assemble benchmark inputs during
-setup from their shared source datasets. Those transformations must preserve
-sparsity and use prepared data. The G-CARE downloader reads graph matrices,
-queries, and ground-truth counts. The shell generator wraps its returned arrays
-and metadata in a `DataInstance` for the storage backend to cache. The regular
-subgraph generator assembles each query from that cached input without calling
-the downloader or reading source files.
-Older G-CARE caches need a one-time refresh from the repository root:
+### On Slurm
 
 ```bash
-pixi run ./bin/run_benchmark.py --cache-datasets --re '^gcare_graph$'
+scripts/submit-refresh-jobs.sh
+# Also start a competition once the refresh succeeds:
+scripts/submit-refresh-jobs.sh --with-competition
 ```
 
-Run this in the dataset-upload environment with its configured storage backend.
-The shell places G-CARE source files under the storage backend's cache directory
-in `gcare/`.
+The upload stage is an eight-task array on `cpu-large`, with 24 CPUs and 720G per task, for up to three days. Each dataset process is capped at 680G. An oversized dataset then fails with `MemoryError`, instead of the task being killed and the rest of its chunk skipped.
 
-SuiteSparse source downloads used during cache preparation also share this cache,
-under `suitesparse/<group>/<name>`. A lock and atomic publication let workers reuse
-one completed source download across its RHS selections. The `suitesparse_matrix_shell`
-cache stores each matrix with all compatible RHS vectors once. Uncached solver
-generators select individual RHS columns after fetching that shared entry.
-Older caches that stored one entry per RHS need a one-time refresh in the
-dataset-upload environment:
+| Variable | Default |
+| --- | --- |
+| `SAPS_UPLOAD_CHUNK_COUNT` | `8` |
+| `SAPS_UPLOAD_CPUS` | `24` |
+| `SAPS_UPLOAD_MEMORY` | `720G` |
+| `SAPS_UPLOAD_MEMORY_LIMIT` | `680G` |
+| `SAPS_TRACE_CHUNK_COUNT` | `8` |
+
+Logs go to the submission directory: `upload-%A_%a.log`, `trace-%A_%a.log`, and `finalize-metadata-%j.log`.
+
+### On GitHub Actions
+
+The `refresh` workflow (`.github/workflows/refresh.yml`) is dispatched manually. It runs the same steps with four upload chunks and four trace chunks, using the repository's AWS secrets. It publishes these artifacts:
+
+| Artifact | Contents |
+| --- | --- |
+| `saps-metadata-final` | `metadata.json` with statistics tags folded in. |
+| `saps-statistics-final` | Merged `statistics.json`. |
+| `saps-manifest-final` | Merged `manifest.json`. |
+
+### Committing the results
+
+Copy the refreshed JSON files into your branch, then run the freshness tests:
 
 ```bash
-pixi run ./bin/generate_metadata.py
-pixi run ./bin/run_benchmark.py --cache-datasets --re '^suitesparse_matrix_shell$'
+pixi install
+pixi run pytest -m freshness tests/test_freshness.py
 ```
 
-Regenerate metadata and prepare the SuiteSparse cache before running these consumers
-with the SuiteSparse sources:
+Commit only source changes and the refreshed JSON files. Do not commit `.saps/outputs/cache`, `.saps/outputs/results`, or trace scratch output.
+
+## Competition Runs
+
+### Configuring frameworks
+
+`competition.config.json` lists the frameworks in a competition. It uses ASV `include` entries, so each framework can pin its own dependencies.
+
+- A framework runs on GPU when its entry sets `"SAPS_DEVICE": "gpu"` in `env_nobuild`. Otherwise it runs on CPU.
+- To run a framework on both devices, list it twice, with and without `SAPS_DEVICE`. PyTorch does this as `pytorch` and `pytorch-gpu`.
+
+The config selects the standard datasets, with one timing round per benchmark and ASV's usual repeated measurements.
+
+### Submitting
 
 ```bash
-pixi run ./bin/generate_metadata.py
-pixi run ./bin/run_benchmark.py --cache-datasets --re '^suitesparse_matrix_shell$'
+scripts/submit-competition.sh
+# Training set, with smaller arrays:
+SAPS_CHUNK_COUNT=8 SAPS_GPU_CHUNK_COUNT=4 scripts/submit-competition.sh --tag suite-train
 ```
 
+The launcher submits two arrays that share a run directory, then a job that combines their results. Each task runs a fixed subset of the datasets, with a twelve-hour limit.
 
+| Script | Runs | Default size |
+| --- | --- | --- |
+| `scripts/competition-cpu.slurm` | CPU frameworks on CPU nodes | 128 tasks (`SAPS_CHUNK_COUNT`) |
+| `scripts/competition-gpu.slurm` | GPU frameworks on a whole V100 node (`--gres=gpu:V100:2 --exclusive`) | 32 tasks (`SAPS_GPU_CHUNK_COUNT`) |
 
+Logs go to the submission directory: `competition-cpu-%A_%a.log`, `competition-gpu-%A_%a.log`, and `competition-combine-%j.log`. Both scripts email `ahrens@gatech.edu` when an array finishes or fails. Change the recipient with `sbatch --mail-user=...` or the `#SBATCH --mail-user` line in each script.
 
+A timing run exits successfully even when individual benchmarks fail or time out; their failures are in the results. Harness errors, such as a failed environment install, still exit nonzero.
+
+### Storage
+
+- **Environments**: each task builds its benchmark environments under `$TMPDIR/saps-competition-<job-id>-<task-index>/` on its node (`--tmp=50G`). Slurm deletes them when the job ends. This keeps per-task Python installs off the shared scratch file quota. Older runs may have left `task_*/env` directories on shared storage. Delete them once their jobs have stopped, but keep the result directories so the runs can be resumed.
+- **Datasets**: all runs, tasks, uploads, and traces share the repository's `.saps/outputs/cache`. Set `SAPS_CACHE_DIR` to use another shared directory. Downloads are verified and locked, so concurrent tasks reuse a single download.
+
+### Results
+
+Each finished task updates the combined results. To rebuild them for the highest-numbered run:
+
+```bash
+pixi run ./scripts/combine_competition_results.py
+```
+
+When a run is complete, upload its `results.json` and `machines.json` to `s3://sparse-array-programming-suite/competition/run_<job-id>/`, then commit the updated `history.json`. The script uploads the highest-numbered run unless given `--run-directory`. Uploading a run again replaces its entry in `history.json`.
+
+```bash
+AWS_PROFILE=dataset-upload pixi run ./bin/upload_results.py
+```
+
+Each dataset's status is saved in `saps.runs[].parameter_statuses` and appears in the combined results:
+
+| Status | Meaning |
+| --- | --- |
+| `ok` | A finite result with no reported failure. |
+| `skipped` | The framework or benchmark skipped this dataset. |
+| `failed` | An exception, a failed correctness check, or a nonfinite result. |
+| `setup_timeout` | Timed out before measurements started. |
+| `measurement_timeout` | Warmup and measurements took longer than `measurement_timeout`, or the process timed out while measuring. |
+| `teardown_timeout` | Timed out during checks, cleanup, or result finalization. |
+
+### Resuming
+
+Resubmit with the same array sizes and the existing run directory. Only datasets with missing or null results run again. Results are saved after each environment finishes, so work that was interrupted before saving is redone. New logs go to the new submission directory, while results continue in the original run directory.
+
+```bash
+SAPS_CHUNK_COUNT=128 SAPS_GPU_CHUNK_COUNT=32 scripts/submit-competition.sh --resume competition/run_12345
+# Rerun some tasks of one array, keeping the original chunking:
+SAPS_CHUNK_COUNT=128 sbatch --array=19-23 scripts/competition-cpu.slurm --resume competition/run_12345
+SAPS_GPU_CHUNK_COUNT=32 sbatch --array=3 scripts/competition-gpu.slurm --resume competition/run_12345
+```
