@@ -92,6 +92,7 @@ trace_job_id=$(
     -A "$account" \
     -p cpu-small \
     --dependency="afterok:$upload_job_id" \
+    --kill-on-invalid-dep=yes \
     --array="0-$trace_array_end" \
     --output "$log_directory/trace-%A_%a.log" \
     --chdir "$repo_directory" \
@@ -104,6 +105,7 @@ merge_job_id=$(
     -A "$account" \
     -p cpu-small \
     --dependency="afterok:$trace_job_id" \
+    --kill-on-invalid-dep=yes \
     --output "$log_directory/finalize-metadata-%j.log" \
     --chdir "$repo_directory" \
     --export=ALL,SAPS_TRACE_CHUNK_COUNT="$trace_chunk_count",SAPS_REPO_DIRECTORY="$repo_directory" \

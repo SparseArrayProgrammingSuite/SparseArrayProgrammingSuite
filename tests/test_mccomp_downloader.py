@@ -50,12 +50,13 @@ from saps.downloaders.mccomp import (
     MCCOMP_POOL_ARCHIVES,
     download_mccomp_instance,
     download_mccomp_pool_archive,
-    download_mccomp_pool_instance,
     list_mccomp_instances,
     mccomp_raw_url,
     mccomp_source_url,
     normalize_mccomp_source_path,
     parse_dimacs,
+    read_mccomp_pool_instance,
+    unpack_mccomp_pool_archive,
 )
 
 
@@ -302,17 +303,8 @@ _POOL_ARCHIVE = "mc2099-track1-mc_collected"
 _POOL_CNF = b"c t mc\np cnf 3 2\n1 -3 0\n2 3 -1 0\n"
 
 
-def test_mccomp_pool_archive_unpacks_nested_set_tars(monkeypatch, tmp_path):
-    # Like the 2020-2023 pools: one tar per benchmark set, beside a macOS
-    # AppleDouble file that is not a tar.
-    archive = _tar_bytes(
-        {
-            f"{_POOL_ARCHIVE}/Set1.tar": _tar_bytes(
-                {"Set1/plain/a.cnf.xz": lzma.compress(_POOL_CNF)}
-            ),
-            f"{_POOL_ARCHIVE}/._Set1.tar": b"\x00\x05\x16\x07AppleDouble",
-        }
-    )
+def _serve_pool_archive(monkeypatch, members: dict[str, bytes]) -> list[str]:
+    archive = _tar_bytes(members)
     md5 = hashlib.md5(archive, usedforsecurity=False).hexdigest()
     monkeypatch.setitem(mccomp.MCCOMP_POOL_ARCHIVES, _POOL_ARCHIVE, ("1", md5))
     calls = []
@@ -322,18 +314,84 @@ def test_mccomp_pool_archive_unpacks_nested_set_tars(monkeypatch, tmp_path):
         Path(path).write_bytes(archive)
 
     monkeypatch.setattr(urllib.request, "urlretrieve", fake_urlretrieve)
+    return calls
+
+
+@pytest.mark.parametrize("prefix", ["", "./"])
+def test_mccomp_pool_instance_reads_from_nested_set_tar(monkeypatch, tmp_path, prefix):
+    # Like the 2020-2023 pools: one tar per benchmark set, beside a macOS
+    # AppleDouble file that is not a tar. The 2020 sets name files from "./".
+    calls = _serve_pool_archive(
+        monkeypatch,
+        {
+            f"{_POOL_ARCHIVE}/Set1.tar": _tar_bytes(
+                {f"{prefix}Set1/plain/a.cnf.xz": lzma.compress(_POOL_CNF)}
+            ),
+            f"{_POOL_ARCHIVE}/._Set1.tar": b"\x00\x05\x16\x07AppleDouble",
+        },
+    )
     source_path = f"{_POOL_ARCHIVE}/Set1/plain/a.cnf.xz"
 
-    path = download_mccomp_pool_instance(source_path, data_dir=tmp_path)
+    data = read_mccomp_pool_instance(source_path, data_dir=tmp_path)
 
-    assert path == tmp_path / "zenodo" / source_path
-    assert lzma.decompress(path.read_bytes()) == _POOL_CNF
-    assert not (tmp_path / "zenodo" / _POOL_ARCHIVE / "Set1.tar").exists()
-    # Unpacked once, the archive is not downloaded again.
-    assert download_mccomp_pool_instance(source_path, data_dir=tmp_path) == path
+    assert lzma.decompress(data) == _POOL_CNF
+    # Nothing is unpacked, and the archive is not downloaded again.
+    assert not (tmp_path / "zenodo" / _POOL_ARCHIVE).exists()
+    assert read_mccomp_pool_instance(source_path, data_dir=tmp_path) == data
     assert calls == [
         f"https://zenodo.org/api/records/1/files/{_POOL_ARCHIVE}.tar/content"
     ]
+    with pytest.raises(FileNotFoundError, match="has no instance"):
+        read_mccomp_pool_instance(
+            f"{_POOL_ARCHIVE}/Set1/plain/b.cnf.xz", data_dir=tmp_path
+        )
+
+
+def test_mccomp_pool_instance_reads_from_flat_archive(monkeypatch, tmp_path):
+    # Like the 2024 pool and the competition archives: no tars inside. Some
+    # competition archives name their files from "./".
+    _serve_pool_archive(
+        monkeypatch,
+        {
+            f"{_POOL_ARCHIVE}/Set1/plain/a.cnf.xz": lzma.compress(_POOL_CNF),
+            f"./{_POOL_ARCHIVE}/b.cnf.xz": lzma.compress(b"p cnf 1 0\n"),
+        },
+    )
+
+    assert (
+        lzma.decompress(
+            read_mccomp_pool_instance(
+                f"{_POOL_ARCHIVE}/Set1/plain/a.cnf.xz", data_dir=tmp_path
+            )
+        )
+        == _POOL_CNF
+    )
+    assert (
+        lzma.decompress(
+            read_mccomp_pool_instance(f"{_POOL_ARCHIVE}/b.cnf.xz", data_dir=tmp_path)
+        )
+        == b"p cnf 1 0\n"
+    )
+
+
+def test_mccomp_pool_archive_unpacks_nested_set_tars(monkeypatch, tmp_path):
+    _serve_pool_archive(
+        monkeypatch,
+        {
+            f"{_POOL_ARCHIVE}/Set1.tar": _tar_bytes(
+                {"Set1/plain/a.cnf.xz": lzma.compress(_POOL_CNF)}
+            ),
+            f"{_POOL_ARCHIVE}/._Set1.tar": b"\x00\x05\x16\x07AppleDouble",
+        },
+    )
+
+    directory = unpack_mccomp_pool_archive(_POOL_ARCHIVE, data_dir=tmp_path)
+
+    assert directory == tmp_path / "zenodo" / _POOL_ARCHIVE
+    assert lzma.decompress((directory / "Set1/plain/a.cnf.xz").read_bytes()) == (
+        _POOL_CNF
+    )
+    assert not (directory / "Set1.tar").exists()
 
 
 def test_mccomp_pool_archive_rejects_wrong_md5(monkeypatch, tmp_path):
@@ -384,11 +442,11 @@ def test_mccomp_pool_dataset_names_follow_source_paths():
     )
 
 
-def test_mccomp_pool_generators_build_formula_and_count(monkeypatch, tmp_path):
-    path = tmp_path / "a.cnf.xz"
-    path.write_bytes(lzma.compress(_POOL_CNF))
+def test_mccomp_pool_generators_build_formula_and_count(monkeypatch):
     monkeypatch.setattr(
-        mccomp_pool_instance, "download_mccomp_pool_instance", lambda _: path
+        mccomp_pool_instance,
+        "read_mccomp_pool_instance",
+        lambda _: lzma.compress(_POOL_CNF),
     )
     dataset = MCCompPoolInstanceGenerator().datasets[0]
 
@@ -416,11 +474,11 @@ def test_mccomp_pool_generators_build_formula_and_count(monkeypatch, tmp_path):
     assert to_numpy(problem.ref_outputs[0]) == 5
 
 
-def test_mccomp_pool_generators_handle_a_formula_without_clauses(monkeypatch, tmp_path):
-    path = tmp_path / "a.cnf.xz"
-    path.write_bytes(lzma.compress(b"p cnf 2 0\n"))
+def test_mccomp_pool_generators_handle_a_formula_without_clauses(monkeypatch):
     monkeypatch.setattr(
-        mccomp_pool_instance, "download_mccomp_pool_instance", lambda _: path
+        mccomp_pool_instance,
+        "read_mccomp_pool_instance",
+        lambda _: lzma.compress(b"p cnf 2 0\n"),
     )
     dataset = MCCompPoolInstanceGenerator().datasets[0]
     raw = MCCompPoolInstanceGenerator().generate(dataset)
@@ -436,19 +494,16 @@ def test_mccomp_pool_generators_handle_a_formula_without_clauses(monkeypatch, tm
     assert problem.meta["default_total"] == 4
 
 
-def test_weighted_mccomp_pool_generators_count_the_projection(monkeypatch, tmp_path):
+def test_weighted_mccomp_pool_generators_count_the_projection(monkeypatch):
     # Of x1 and x2, the shown variables, (x1 or x3) and (not x3 or x2) let every
     # assignment but x1 = x2 = False extend to a model, so the projected count is
     # 1 - w(-x1) * w(-x2) = 1 - 0.75 * 0.4. x3 has no weights, so they're 1.
-    path = tmp_path / "a.cnf.xz"
-    path.write_bytes(
-        lzma.compress(
-            b"c t pwmc\np cnf 3 2\nc p show 1 2 0\nc p weight 1 0.25 0\n"
-            b"c p weight -2 0.4 0\n1 3 0\n-3 2 0\n"
-        )
+    data = lzma.compress(
+        b"c t pwmc\np cnf 3 2\nc p show 1 2 0\nc p weight 1 0.25 0\n"
+        b"c p weight -2 0.4 0\n1 3 0\n-3 2 0\n"
     )
     monkeypatch.setattr(
-        mccomp_pool_instance, "download_mccomp_pool_instance", lambda _: path
+        mccomp_pool_instance, "read_mccomp_pool_instance", lambda _: data
     )
     dataset = MCCOMP_POOL_WEIGHTED_INSTANCES[0]
     raw = MCCompPoolInstanceGenerator().generate(dataset)

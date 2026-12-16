@@ -1284,7 +1284,9 @@ dydt_vector = A @ state + B @ input_array
                 suites=["standard", "trace", "train"]
                 if self.train_dataset == "ww_36_pmec_36"
                 else ["standard", "trace"],
-                t_max=25.6,
+                # Half the scraped 25.6, so backward Euler's 1.28M derivative
+                # evaluations (now 640k) fit the 600-second statistics trace.
+                t_max=12.8,
                 step=0.01,
             ),
         ]

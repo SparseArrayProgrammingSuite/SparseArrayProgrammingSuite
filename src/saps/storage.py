@@ -14,10 +14,20 @@ import h5py
 from binsparse import BinsparseTensor, HDF5BinsparseContainer
 from filelock import FileLock
 
+from saps.zenodo import (
+    ZENODO_COMMUNITY,
+    ZENODO_SERVER,
+    download_range,
+    generator_records,
+    read_index,
+)
+
 if TYPE_CHECKING:
     from saps.benchmark import DataInstance, Dataset, Generator
 
-DEFAULT_REMOTE_STORAGE_BACKEND = "s3"
+# Datasets are read from their published Zenodo records. The s3 backend, which
+# can also upload, is for preparing them.
+DEFAULT_REMOTE_STORAGE_BACKEND = "zenodo"
 DEFAULT_REMOTE_STORAGE_BUCKET = "sparse-array-programming-suite"
 DEFAULT_CACHE_DIR = ".saps/outputs/cache"
 DEFAULT_MANIFEST_PATH = "manifest.json"
@@ -327,6 +337,86 @@ class S3StorageBackend(StorageBackend):
             return False
 
 
+class ZenodoStorageBackend(StorageBackend):
+    """Reads datasets from the Zenodo records that bin/upload_zenodo.py publishes.
+
+    It is read-only. Each generator's record holds the standard and shell
+    datasets; a dataset is read from whichever version of its generator's record
+    holds its storage path, so older manifests keep working.
+    """
+
+    def __init__(
+        self,
+        manifest_path: Path,
+        cache_dir: Path,
+        server: str = ZENODO_SERVER,
+        community: str = ZENODO_COMMUNITY,
+    ):
+        super().__init__(manifest_path, cache_dir)
+        self.server = server
+        self.community = community
+        # Each generator's records, newest first, with their indices.
+        self._indices: dict[str, list[tuple[str, dict]]] = {}
+
+    def _locate(self, remote_prefix: str) -> tuple[str, dict] | None:
+        """The record ID and zip byte range holding a storage path, if any."""
+        generator = remote_prefix.split("/", 1)[0]
+        if generator not in self._indices:
+            self._indices[generator] = [
+                (
+                    record["id"],
+                    read_index(self.server, record["id"], generator),
+                )
+                for record in generator_records(self.server, self.community, generator)
+            ]
+        for record_id, index in self._indices[generator]:
+            if remote_prefix in index:
+                return record_id, index[remote_prefix]
+        return None
+
+    def upload_file(self, local_path: Path, remote_prefix: str) -> bool:
+        raise RuntimeError(
+            "The zenodo storage backend is read-only; prepare datasets with "
+            "--remote-storage-backend s3."
+        )
+
+    def file_exists(self, remote_prefix: str) -> bool:
+        return self._locate(remote_prefix) is not None
+
+    def uri_for_prefix(self, remote_prefix: str) -> str:
+        generator = remote_prefix.split("/", 1)[0]
+        return (
+            f"{self.server}/communities/{self.community}/records?"
+            f"q=saps-generator:{generator} ({remote_prefix})"
+        )
+
+    def download_file(self, remote_prefix: str, local_path: Path) -> bool:
+        try:
+            location = self._locate(remote_prefix)
+            if location is None:
+                logging.error(
+                    f"No Zenodo record of the {self.community} community holds "
+                    f"{remote_prefix}. Zenodo holds the standard and shell suites; "
+                    "read other datasets with --remote-storage-backend s3."
+                )
+                return False
+            record_id, byte_range = location
+            generator = remote_prefix.split("/", 1)[0]
+            local_path.parent.mkdir(parents=True, exist_ok=True)
+            download_range(
+                self.server,
+                record_id,
+                f"{generator}.zip",
+                byte_range["offset"],
+                byte_range["size"],
+                local_path,
+            )
+            return True
+        except OSError as e:
+            logging.error(f"Error downloading {remote_prefix} from Zenodo: {e}")
+            return False
+
+
 def build_storage_backend(
     type: str | None = None,
     bucket: str | None = None,
@@ -351,5 +441,13 @@ def build_storage_backend(
     if backend_type == "s3":
         return S3StorageBackend(
             backend_bucket, manifest_path_resolved, cache_dir_resolved
+        )
+    if backend_type == "zenodo":
+        # A sandbox server and community can stand in for testing.
+        return ZenodoStorageBackend(
+            manifest_path_resolved,
+            cache_dir_resolved,
+            os.getenv("SAPS_ZENODO_SERVER") or ZENODO_SERVER,
+            os.getenv("SAPS_ZENODO_COMMUNITY") or ZENODO_COMMUNITY,
         )
     raise ValueError(f"Unsupported storage backend type: {backend_type}")

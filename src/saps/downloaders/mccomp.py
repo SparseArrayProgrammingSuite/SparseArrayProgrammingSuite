@@ -1,8 +1,8 @@
 """Downloader utilities for Model Counting Competition instances.
 
 Two sources: the MC 2025 test instances on GitHub, fetched one file at a time,
-and the MC 2020-2024 Track 1 instance archives on Zenodo, fetched and unpacked
-whole.
+and the MC 2020-2024 instance archives on Zenodo, fetched whole and read one
+file at a time.
 """
 
 from __future__ import annotations
@@ -169,22 +169,46 @@ def normalize_mccomp_source_path(source_name: str) -> str:
     return name
 
 
-def download_mccomp_pool_instance(
+def read_mccomp_pool_instance(
     source_path: str,
     *,
     data_dir: str | Path | None = None,
-) -> Path:
-    """Unpack the Zenodo archive holding a pool instance and return its file.
+) -> bytes:
+    """Return the bytes of a pool instance's file, read from its Zenodo archive.
 
-    ``source_path`` starts with the archive's name, as in
+    ``source_path`` is the file's path in the unpacked archives, as in
     ``mc2021-track1-mc_collected/MC2021_Track1_Set3_satlib_Hoos/cnf/uf/uf20-0661.cnf.xz``.
+    The 2020-2023 pools pack each benchmark set in a tar of its own, as
+    ``<archive>/<set>.tar``, which this reads the file from without unpacking
+    anything, so it costs a second or so however large the archive.
     """
-    archive = source_path.split("/", 1)[0]
-    directory = download_mccomp_pool_archive(archive, data_dir=data_dir)
-    path = directory.parent / source_path
-    if not path.is_file():
-        raise FileNotFoundError(f"{archive} has no instance {source_path!r}")
-    return path
+    archive, rest = source_path.split("/", 1)
+    tar_path = download_mccomp_pool_archive(archive, data_dir=data_dir)
+    with tarfile.open(tar_path) as outer:
+        set_name, _, set_path = rest.partition("/")
+        inner = _tar_file(outer, f"{archive}/{set_name}.tar")
+        if inner is None:
+            file = _tar_file(outer, source_path)
+        else:
+            with tarfile.open(fileobj=inner) as tar:
+                file = _tar_file(tar, f"{set_name}/{set_path}")
+                if file is not None:
+                    return file.read()
+        if file is None:
+            raise FileNotFoundError(f"{archive} has no instance {source_path!r}")
+        return file.read()
+
+
+def _tar_file(tar: tarfile.TarFile, name: str):
+    """Open a regular file in a tar, which may name it from "./", or None."""
+    for candidate in (name, f"./{name}"):
+        try:
+            member = tar.getmember(candidate)
+        except KeyError:
+            continue
+        if member.isfile():
+            return tar.extractfile(member)
+    return None
 
 
 def download_mccomp_pool_archive(
@@ -192,16 +216,20 @@ def download_mccomp_pool_archive(
     *,
     data_dir: str | Path | None = None,
 ) -> Path:
-    """Download and unpack one Zenodo archive, returning the directory it fills."""
+    """Download one Zenodo archive, check its MD5, and return the tar's path."""
     if archive not in MCCOMP_POOL_ARCHIVES:
         raise ValueError(f"Unknown MC competition archive: {archive!r}")
     _record, md5 = MCCOMP_POOL_ARCHIVES[archive]
     root = (Path(data_dir) if data_dir is not None else _default_data_dir()) / "zenodo"
     tar_path = root / f"{archive}.tar"
-    marker = root / f".extracted-{archive}-{md5}"
+    marker = root / f".verified-{archive}-{md5}"
+    # Once the tar is checked, readers skip the lock, so parallel jobs reading
+    # instances from the same archive don't wait on each other.
+    if marker.exists():
+        return tar_path
     with download_lock(tar_path):
         if marker.exists():
-            return root / archive
+            return tar_path
         if not tar_path.exists() or _md5_file(tar_path) != md5:
             tmp_path = tar_path.with_name(tar_path.name + ".tmp")
             try:
@@ -212,6 +240,27 @@ def download_mccomp_pool_archive(
             except Exception:
                 tmp_path.unlink(missing_ok=True)
                 raise
+        marker.touch()
+    return tar_path
+
+
+def unpack_mccomp_pool_archive(
+    archive: str,
+    *,
+    data_dir: str | Path | None = None,
+) -> Path:
+    """Download and unpack one Zenodo archive, returning the directory it fills.
+
+    Benchmarks read single instances with `read_mccomp_pool_instance`; this is
+    for scripts/scan_mccomp_pool.py, which reads every file.
+    """
+    tar_path = download_mccomp_pool_archive(archive, data_dir=data_dir)
+    root = tar_path.parent
+    _record, md5 = MCCOMP_POOL_ARCHIVES[archive]
+    marker = root / f".extracted-{archive}-{md5}"
+    with download_lock(tar_path):
+        if marker.exists():
+            return root / archive
         with tarfile.open(tar_path) as tar:
             tar.extractall(root, filter="data")
         # The 2020-2023 pools pack each submitted benchmark set as a tar of its

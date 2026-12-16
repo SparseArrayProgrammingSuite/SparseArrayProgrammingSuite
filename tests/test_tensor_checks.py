@@ -293,6 +293,12 @@ def test_frostt_generators_enable_sparse_quality_checks(n, module, prefix, monke
     dataset = generator.datasets[0]
     if prefix == "CPALS":
         dataset.rank = 1
+        # Compute the reference fit instead of reading it from the cache.
+        monkeypatch.setattr(
+            module.CPALSFROSTTReferenceGenerator,
+            "cached_generate",
+            module.CPALSFROSTTReferenceGenerator.generate,
+        )
     else:
         dataset.ranks = (1,) * n
     problem = generator.generate(dataset)

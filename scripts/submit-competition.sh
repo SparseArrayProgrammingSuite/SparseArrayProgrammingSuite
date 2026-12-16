@@ -26,7 +26,7 @@ while (($# > 0)); do
       ;;
     --after)
       (($# >= 2)) || usage
-      dependency=(--dependency="afterok:$2")
+      dependency=(--dependency="afterok:$2" --kill-on-invalid-dep=yes)
       shift 2
       ;;
     *)

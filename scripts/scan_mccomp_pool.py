@@ -29,8 +29,8 @@ from pathlib import Path
 from saps.benchmarks.weighted_model_counting import parse_format, parse_shown
 from saps.downloaders.mccomp import (
     MCCOMP_POOL_ARCHIVES,
-    download_mccomp_pool_archive,
     parse_dimacs,
+    unpack_mccomp_pool_archive,
 )
 
 # Both benchmarks build one einsum over every variable, which NumPy evaluates as
@@ -129,7 +129,7 @@ def main() -> None:
     for archive in MCCOMP_POOL_ARCHIVES:
         if ("-track1-" in archive) == args.weighted:
             continue
-        directory = download_mccomp_pool_archive(archive)
+        directory = unpack_mccomp_pool_archive(archive)
         paths += sorted(
             path
             for path in directory.rglob("*.xz")

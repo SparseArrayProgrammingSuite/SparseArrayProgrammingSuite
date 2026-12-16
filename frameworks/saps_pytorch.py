@@ -64,6 +64,29 @@ def _dense_if_mixed(x1, x2):
     return x1, x2
 
 
+def _broadcast_sparse(x, shape):
+    """Broadcast sparse x to shape by repeating its entries along expanded axes.
+
+    Torch multiplies a sparse tensor by a dense one at the sparse tensor's own
+    coordinates, so where the sparse operand would broadcast, only index 0 of
+    the dense axis survives. Expanding the coordinates first keeps every entry.
+    """
+    if tuple(x.shape) == tuple(shape):
+        return x
+    coo = x.to_sparse_coo()
+    indices, values = coo._indices(), coo._values()
+    lead = len(shape) - coo.ndim
+    indices = torch.cat([indices.new_zeros((lead, indices.shape[1])), indices])
+    for axis, size in enumerate(shape):
+        if axis < lead or (coo.shape[axis - lead] == 1 and size != 1):
+            nnz = indices.shape[1]
+            positions = torch.arange(size, device=indices.device)
+            indices = indices.repeat(1, size)
+            indices[axis] = positions.repeat_interleave(nnz)
+            values = values.repeat(size)
+    return torch.sparse_coo_tensor(indices, values, tuple(shape))
+
+
 class _TensorAt:
     """xp.at(x, idx) for a tensor: set writes x in place, as xpx.at would.
 
@@ -423,6 +446,16 @@ class PytorchFramework(Framework):
                     return result.to_sparse_csc()
                 return result
         return torch.where(torch.isnan(arr) if old != old else arr == old, new, arr)
+
+    def multiply(self, x1, x2, /, **kwargs):
+        x1, x2 = _cast_bool_to_wide_unsigned(x1, x2)
+        if torch.is_tensor(x1) and torch.is_tensor(x2):
+            shape = torch.broadcast_shapes(x1.shape, x2.shape)
+            if _is_sparse_tensor(x1):
+                x1 = _broadcast_sparse(x1, shape)
+            if _is_sparse_tensor(x2):
+                x2 = _broadcast_sparse(x2, shape)
+        return torch_xp.multiply(x1, x2, **kwargs)
 
     def matmul(self, x1, x2, /, **kwargs):
         x1, x2 = _cast_bool_to_wide_unsigned(x1, x2)
