@@ -67,9 +67,7 @@ def related_dna_pair(
         core.append(int(letter))
     flank = (length - len(core)) // 2
     left = rng.integers(0, 4, size=max(flank, 0), dtype=np.int64)
-    right = rng.integers(
-        0, 4, size=max(length - len(core) - flank, 0), dtype=np.int64
-    )
+    right = rng.integers(0, 4, size=max(length - len(core) - flank, 0), dtype=np.int64)
     b = np.concatenate([left, np.array(core, dtype=np.int64), right])
     return a, b
 
@@ -269,8 +267,7 @@ class SmithWatermanTestGenerator(Generator[SmithWatermanDataset]):
                 name="gapped",
                 pretty_name="Gapped",
                 description=(
-                    "ACGTTTACGT against ACGTACGT; the best alignment skips two "
-                    "letters."
+                    "ACGTTTACGT against ACGTACGT; the best alignment skips two letters."
                 ),
                 a=encode_dna("ACGTTTACGT"),
                 b=encode_dna("ACGTACGT"),
