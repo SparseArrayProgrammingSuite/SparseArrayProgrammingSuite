@@ -202,7 +202,8 @@ class SmithWatermanTestGenerator(Generator[SmithWatermanDataset]):
                 name="wikipedia_example",
                 pretty_name="Wikipedia Example",
                 description=(
-                    "TGTTACGG against GGTTGACTA, which was worked in the Wikipedia article."
+                    "TGTTACGG against GGTTGACTA, which "
+                    "was worked in the Wikipedia article."
                 ),
                 a=encode_dna("TGTTACGG"),
                 b=encode_dna("GGTTGACTA"),
