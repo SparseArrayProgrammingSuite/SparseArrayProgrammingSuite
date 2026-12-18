@@ -1,6 +1,4 @@
-import math
 import os
-from string import ascii_letters
 
 import numpy as np
 
@@ -87,103 +85,6 @@ def _broadcast_sparse(x, shape):
             indices[axis] = positions.repeat_interleave(nnz)
             values = values.repeat(size)
     return torch.sparse_coo_tensor(indices, values, tuple(shape))
-
-
-def _einsum_sizes(terms, operands):
-    return {
-        label: size
-        for term, operand in zip(terms, operands, strict=True)
-        for label, size in zip(term, operand.shape, strict=True)
-    }
-
-
-# Entries of a sparse-times-dense contraction gathered at once; bounds the
-# temporaries to about this many elements per gathered operand.
-_SPARSE_EINSUM_CHUNK = 1 << 24
-
-
-@torch.compiler.disable
-def _sparse_einsum(equation, operands, position):
-    """Contract one sparse COO operand with dense ones, without densifying it.
-
-    Gathers each dense operand at the stored coordinates in chunks, contracts
-    over the stored entries with torch.einsum, and scatter-adds the result. The
-    output is sparse when it keeps every sparse index and adds none, else dense.
-    Returns NotImplemented for outputs that would be hybrid sparse tensors.
-    """
-    inputs, output = equation.split("->")
-    terms = inputs.split(",")
-    sparse = operands[position].to_sparse_coo()
-    if sparse.dense_dim():
-        return NotImplemented
-    labels = terms[position]
-    indices, values = sparse._indices(), sparse._values()
-    entry = next(c for c in ascii_letters if c not in equation)
-    kept = [label for label in output if label in labels]
-    rest = "".join(label for label in output if label not in labels)
-    if len(kept) == len(labels) and rest:
-        return NotImplemented
-
-    sizes = _einsum_sizes(terms, operands)
-    pieces, piece_terms, widths = [], [], [1]
-    for index, (term, operand) in enumerate(zip(terms, operands, strict=True)):
-        shared = [label for label in term if label in labels]
-        free = "".join(label for label in term if label not in labels)
-        if index == position or not shared:
-            pieces.append(None if index == position else operand)
-            piece_terms.append(entry if index == position else term)
-            continue
-        # Put the gathered axes first, so advanced indexing yields (entry, free).
-        order = [term.index(label) for label in shared + list(free)]
-        pieces.append((operand.permute(order), shared))
-        piece_terms.append(entry + free)
-        widths.append(math.prod(sizes[label] for label in free))
-    widths.append(math.prod(sizes[label] for label in rest))
-    chunk = max(1, _SPARSE_EINSUM_CHUNK // max(widths))
-
-    def gather(coords, vals):
-        return [
-            vals
-            if piece is None
-            else piece[0][tuple(coords[labels.index(label)] for label in piece[1])]
-            if isinstance(piece, tuple)
-            else piece
-            for piece in pieces
-        ]
-
-    program = ",".join(piece_terms) + "->" + (entry if kept else "") + rest
-    parts = (
-        (
-            indices[:, start : start + chunk],
-            torch.einsum(
-                program,
-                *gather(
-                    indices[:, start : start + chunk], values[start : start + chunk]
-                ),
-            ),
-        )
-        for start in range(0, indices.shape[1], chunk)
-    )
-    if len(kept) == len(labels):
-        # Elementwise in the sparse indices: keep the sparsity pattern.
-        result = torch.cat([part for _, part in parts])
-        coords = indices[[labels.index(label) for label in output]]
-        shape = tuple(sizes[label] for label in output)
-        return torch.sparse_coo_tensor(coords, result, shape)
-
-    layout = "".join(kept) + rest
-    result = torch.zeros(
-        tuple(sizes[label] for label in layout),
-        dtype=values.dtype,
-        device=values.device,
-    )
-    for coords, part in parts:
-        if kept:
-            where = tuple(coords[labels.index(label)] for label in kept)
-            result.index_put_(where, part, accumulate=True)
-        else:
-            result += part
-    return result.permute([layout.index(label) for label in output])
 
 
 class _TensorAt:
@@ -315,17 +216,9 @@ class PytorchFramework(Framework):
     def _native_einsum(reduction, contraction, kwargs):
         equation, leaves, bitwise = contraction
         arrays = [kwargs[leaf.tns] for leaf in leaves if isinstance(leaf, Access)]
-        # Torch's einsum does not support sparse layouts. One sparse operand
-        # with dense ones contracts entrywise; otherwise keep the evaluator
-        # rather than densifying the tensor to enter the fast path.
-        sparse = [
-            position
-            for position, leaf in enumerate(leaves)
-            if isinstance(leaf, Access) and kwargs[leaf.tns].layout != torch.strided
-        ]
-        if sparse and (
-            len(sparse) > 1 or all(array.layout != torch.strided for array in arrays)
-        ):
+        # Torch's einsum does not support sparse layouts. Keep their existing
+        # evaluator rather than densifying the tensor to enter the fast path.
+        if any(array.layout != torch.strided for array in arrays):
             return NotImplemented
         device = arrays[0].device if arrays else None
         operands = [
@@ -357,24 +250,10 @@ class PytorchFramework(Framework):
         compute_dtype = dtype
         if dtype == torch.int64 and operands[0].is_cuda:
             compute_dtype = torch.float64
-        operands = [operand.to(compute_dtype) for operand in operands]
-        if not sparse:
-            result = torch.einsum(equation, *operands).to(dtype)
-            return result != 0 if logical_reduction else result
-        result = _sparse_einsum(equation, operands, sparse[0])
-        if result is NotImplemented:
-            return result
-        if result.layout == torch.strided:
-            result = result.to(dtype)
-            return result != 0 if logical_reduction else result
-        result = result.coalesce()
-        values = result.values().to(dtype)
-        return torch.sparse_coo_tensor(
-            result.indices(),
-            values != 0 if logical_reduction else values,
-            result.shape,
-            is_coalesced=True,
-        )
+        result = torch.einsum(
+            equation, *(operand.to(compute_dtype) for operand in operands)
+        ).to(dtype)
+        return result != 0 if logical_reduction else result
 
     def pad_constant(self, x, pad_width, *, fill_value=0):
         x = x.to_dense() if _is_sparse_tensor(x) else x

@@ -215,7 +215,8 @@ Freshness is checked for:
 - `metadata.json`: benchmark, generator, and dataset metadata.
 - `statistics.json`: trace-derived tags for datasets selected by the `suite-trace` tag.
 - `manifest.json`: cached dataset digests and freshness records.
-- Remote storage: every manifest record must point to an object that exists in the configured backend.
+- Remote storage: every manifest record must point to an object that exists in the S3 development bucket.
+- Zenodo: the latest record of every `standard` and `shell` generator in the [`array` community](https://zenodo.org/communities/array/) holds the manifest's data and reads back correctly.
 
 After changing benchmark code, generator code, metadata, dependency imports, or storage behavior, regenerate the affected artifacts:
 
@@ -269,6 +270,23 @@ pixi run ./bin/run_benchmark.py --cache-datasets
 ```
 
 Dataset digests should be content hashes of serialized data. Freshness records belong in manifest metadata; they should not force a new remote object when the data bytes have not changed.
+
+## Publishing Datasets To Zenodo
+
+`bin/upload_zenodo.py` publishes the cached datasets of the `standard` and `shell` suites, except `standard-long`, to Zenodo, one record per generator. Each record holds two files: `<generator>.zip`, an uncompressed zip whose files sit at their storage paths, `<generator>/<dataset>/<digest>.bsp.h5`, and `<generator>.index.json`, which gives each storage path's byte offset and size in the zip, so one dataset can be read without downloading the whole zip. A record's version is not a saps release number but a content hash: the SHA-256 of the zip's file names, sorted and each followed by a newline (`unzip -Z1 <generator>.zip | LC_ALL=C sort | sha256sum`). The names hold each file's digest, so a generator's record gets a new version exactly when its data changes, and a saps release's manifest determines the version of each record it uses. Records belong to the [ArrayProgrammingSuite community](https://zenodo.org/communities/array/), where each carries the keyword `saps-generator:<generator>`; that is how the uploader and the freshness tests find them, so the repository keeps no list of records.
+
+The uploader stops if any of these datasets has a license that does not allow redistribution, and it skips a generator until every one of its datasets has a fresh manifest record, so run it after a refresh. It finds each file in the cache, downloading it through the storage backend if needed, publishes a new version of each generator's record whose version changed, or a new record in the community, and reads the record back. It never changes `manifest.json`. Later versions inherit their record's community. The community's owners and curators add new records directly; for anyone else, the uploader stops after publishing a new record until a curator accepts it, since it could not find the record otherwise. An interrupted upload resumes a pending new version, but a new record's leftover draft must be deleted on Zenodo.
+
+Without `--publish`, it prints the plan. Publishing needs an access token from your Zenodo account settings, and cannot be undone, so try it on the sandbox first with a sandbox token (message willow for access to the sandbox array community or create a new one and pass it in with `--community`):
+
+```bash
+ZENODO_TOKEN=$(<~/.zenodo-sandbox-token) pixi run ./bin/upload_zenodo.py --publish \
+  --server https://sandbox.zenodo.org\
+  --generator ode_slicot
+ZENODO_TOKEN=$(<~/.zenodo-token) pixi run ./bin/upload_zenodo.py --publish
+```
+
+Benchmark runs read datasets from these records by default, through the read-only `zenodo` storage backend, so a release whose data is not published cannot run its standard benchmarks. The freshness tests, which the publish workflow runs, fail until every generator's current data is published.
 
 ## Testing Other Frameworks
 

@@ -1,7 +1,8 @@
 import gzip
 
-import numpy as np
 import pytest
+
+import numpy as np
 
 from saps.benchmarks.frostt import _TENSORS
 from saps.downloaders.frostt import _RHS_DTYPES, _parse_tns
@@ -93,7 +94,10 @@ def test_parse_tns_reads_zero_indexed_files(tmp_path):
     )
 
     assert shape == (2, 3)
-    assert sorted(zip(*(idx.tolist() for idx in indices))) == [(0, 2), (1, 0)]
+    assert sorted(zip(*(idx.tolist() for idx in indices), strict=True)) == [
+        (0, 2),
+        (1, 0),
+    ]
 
 
 def test_parse_tns_rejects_indices_outside_the_shape(tmp_path):
