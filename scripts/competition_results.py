@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Upload combined competition results to remote storage, or download them.
 
-Git tracks only competition/manifest.json; see saps.competition_results.
+Git tracks only history.json; see saps.competition_results.
 
     # After a run finishes (needs upload credentials, e.g. AWS_PROFILE):
     pixi run ./scripts/competition_results.py upload competition/run_12345
-    git add competition/manifest.json
+    git add history.json
 
-    # Fetch every run the manifest lists (no credentials needed):
+    # Fetch every run the history lists (no credentials needed):
     pixi run ./scripts/competition_results.py download
 """
 
@@ -18,7 +18,7 @@ from pathlib import Path
 
 from saps.competition_results import (
     download_run,
-    read_manifest,
+    read_history,
     results_backend,
     upload_run,
 )
@@ -32,7 +32,13 @@ def main(argv: list[str] | None = None) -> int:
         "--root",
         type=Path,
         default=REPO_ROOT / "competition",
-        help="Directory holding the run directories and manifest.json",
+        help="Directory holding the run directories (default: competition)",
+    )
+    parser.add_argument(
+        "--history",
+        type=Path,
+        default=REPO_ROOT / "history.json",
+        help="File listing the uploaded runs (default: history.json)",
     )
     parser.add_argument(
         "--remote-storage-backend",
@@ -54,13 +60,14 @@ def main(argv: list[str] | None = None) -> int:
         help="Run directories (default: the highest numbered run_<job-id>)",
     )
     download = commands.add_parser(
-        "download", help="Download runs listed in manifest.json"
+        "download", help="Download runs listed in history.json"
     )
     download.add_argument(
         "runs", nargs="*", help="Run names, e.g. run_12345 (default: all)"
     )
     args = parser.parse_args(argv)
     root = args.root.resolve()
+    history = args.history.resolve()
     storage = results_backend(
         root, args.remote_storage_backend, args.remote_storage_bucket
     )
@@ -77,16 +84,16 @@ def main(argv: list[str] | None = None) -> int:
                 parser.error(f"No numbered run directories found in {root}.")
             run_directories = [max(runs, key=lambda path: int(path.name[4:]))]
         for run_directory in run_directories:
-            entries = upload_run(run_directory.resolve(), storage, root)
+            entries = upload_run(run_directory.resolve(), storage, history)
             sizes = ", ".join(
                 f"{name} ({entry['size']:,} bytes)" for name, entry in entries.items()
             )
             print(f"uploaded {run_directory.resolve().name}: {sizes}")
-        print(f"commit {root / 'manifest.json'} to publish the new entries")
+        print(f"commit {history} to publish the new entries")
     else:
-        runs = args.runs or sorted(read_manifest(root))
+        runs = args.runs or sorted(read_history(history))
         for run in runs:
-            print(f"{run}: {download_run(run, storage, root)}")
+            print(f"{run}: {download_run(run, storage, root, history)}")
     return 0
 
 

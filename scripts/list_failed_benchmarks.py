@@ -57,14 +57,15 @@ def summarize_results(paths: list[Path]) -> dict:
     }
 
 
-def _manifest_results() -> list[Path]:
-    from saps.competition_results import download_run, read_manifest, results_backend
+def _history_results() -> list[Path]:
+    from saps.competition_results import download_run, read_history, results_backend
 
     root = REPO_ROOT / "competition"
+    history = REPO_ROOT / "history.json"
     storage = results_backend(root)
     return [
-        download_run(run, storage, root) / "results.json"
-        for run in sorted(read_manifest(root))
+        download_run(run, storage, root, history) / "results.json"
+        for run in sorted(read_history(history))
     ]
 
 
@@ -82,7 +83,7 @@ def main() -> int:
         type=Path,
         help=(
             "Combined results files (default: every run in "
-            "competition/manifest.json, downloaded if missing)"
+            "history.json, downloaded if missing)"
         ),
     )
     parser.add_argument(
@@ -92,9 +93,9 @@ def main() -> int:
     )
     args = parser.parse_args()
     try:
-        paths = args.results or _manifest_results()
+        paths = args.results or _history_results()
         if not paths:
-            parser.error("competition/manifest.json lists no runs.")
+            parser.error("history.json lists no runs.")
         summary = summarize_results(paths)
     except (OSError, RuntimeError, json.JSONDecodeError) as error:
         parser.error(str(error))

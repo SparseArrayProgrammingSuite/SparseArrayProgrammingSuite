@@ -309,7 +309,7 @@ competition/run_<cpu-array-job-id>/
 
 Run directories are not committed. The combined `results.json` and
 `machines.json` are kept in the dataset bucket instead, and git tracks only
-`competition/manifest.json`, which records each run's files by SHA-256 (see
+`history.json`, which records each run's files by SHA-256 (see
 [Sharing competition results](#sharing-competition-results)).
 
 Slurm benchmark environments and pip/virtualenv caches live under
@@ -535,37 +535,23 @@ and diagnostics appear once in top-level tables. Machine references resolve
 through `machines.json`. Source file paths are relative to `run_directory`.
 Use `--metadata PATH` to combine against a different metadata file.
 
-Run directories are not committed. Once a run finishes, upload its combined
-files to S3, which records their public URLs in `history.json`, and commit
-`history.json`:
-
-```bash
-AWS_PROFILE=dataset-upload pixi run ./bin/upload_results.py
-```
-
-The script uploads the highest-numbered run unless given `--run-directory`,
-writing `results.json` and `machines.json` to
-`s3://sparse-array-programming-suite/competition/run_<job-id>/`. It needs
-credentials with write access to the bucket. Uploading a run again replaces its
-entry in `history.json`.
-
 ### Sharing competition results
 
 Combined results are too large for git. Once a run has finished and been
 combined, upload its `results.json` and `machines.json` to the dataset bucket
-and commit the manifest entry that names them. Uploading needs write
+and commit the `history.json` entry that names them. Uploading needs write
 credentials, such as the `dataset-upload` AWS profile the Slurm scripts use:
 
 ```bash
 AWS_PROFILE=dataset-upload pixi run ./scripts/competition_results.py upload competition/run_12345
-git add competition/manifest.json
+git add history.json
 ```
 
 Without a run directory, `upload` takes the highest-numbered run. Each file is
 stored at `competition/<run>/<sha256>/<file>`, so uploading a newer combination
-of a run never replaces the version an older commit's manifest names.
+of a run never replaces the version an older commit's history names.
 
-To fetch the results of every run listed in the manifest, or of named runs,
+To fetch the results of every run listed in `history.json`, or of named runs,
 into `competition/<run>/` (reading needs no credentials):
 
 ```bash
@@ -573,7 +559,7 @@ pixi run ./scripts/competition_results.py download
 pixi run ./scripts/competition_results.py download run_12345
 ```
 
-Files that already match the manifest are not downloaded again.
+Files that already match `history.json` are not downloaded again.
 `scripts/list_failed_benchmarks.py` downloads the listed runs itself when it is
 given no results files.
 
