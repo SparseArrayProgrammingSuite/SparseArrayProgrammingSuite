@@ -50,6 +50,8 @@ def results_backend(
     # the results root, which already exists, so building it creates nothing.
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
+    # Results live in s3, not in the read-only zenodo dataset backend.
+    backend = backend or os.getenv("REMOTE_STORAGE_BACKEND") or "s3"
     return build_storage_backend(
         backend, bucket, manifest_path=manifest_path(root), cache_dir=root
     )
