@@ -3,14 +3,14 @@
 `scripts/combine_competition_results.py` writes `results.json` and
 `machines.json` into each run directory, `competition/run_<job-id>/`. Those
 files are too large for git, so they live in the dataset bucket under
-`competition/<run>/<sha256>/<file>`, and git tracks only
-`competition/manifest.json`, which records each file's SHA-256 and size:
+`competition/<run>/<sha256>/<file>`, and git tracks only `history.json`, which
+records each run's files by SHA-256 and size:
 
     {"run_12345": {"machines.json": {"sha256": "...", "size": 37264},
                    "results.json": {"sha256": "...", "size": 389696633}}}
 
 A file's key includes its digest, so uploading a newer combination never
-replaces the version an older commit's manifest names. Reads need no
+replaces the version an older commit's history names. Reads need no
 credentials; uploads use the AWS profile in the environment.
 """
 
@@ -25,18 +25,13 @@ from filelock import FileLock
 from saps.storage import StorageBackend, build_storage_backend, sha256_file
 
 COMBINED_FILES = ("results.json", "machines.json")
-MANIFEST_NAME = "manifest.json"
 
 
-def manifest_path(root: Path) -> Path:
-    return Path(root) / MANIFEST_NAME
-
-
-def read_manifest(root: Path) -> dict[str, dict[str, dict]]:
-    path = manifest_path(root)
-    if not path.exists():
+def read_history(history: Path) -> dict[str, dict[str, dict]]:
+    history = Path(history)
+    if not history.exists():
         return {}
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(history.read_text(encoding="utf-8"))
 
 
 def remote_key(run: str, name: str, digest: str) -> str:
@@ -53,12 +48,15 @@ def results_backend(
     # Results live in s3, not in the read-only zenodo dataset backend.
     backend = backend or os.getenv("REMOTE_STORAGE_BACKEND") or "s3"
     return build_storage_backend(
-        backend, bucket, manifest_path=manifest_path(root), cache_dir=root
+        backend,
+        bucket,
+        manifest_path=root / "unused-dataset-manifest.json",
+        cache_dir=root,
     )
 
 
-def upload_run(run_directory: Path, storage: StorageBackend, root: Path) -> dict:
-    """Upload a run's combined files and record them in the manifest."""
+def upload_run(run_directory: Path, storage: StorageBackend, history: Path) -> dict:
+    """Upload a run's combined files and record them in the history."""
     run_directory = Path(run_directory)
     run = run_directory.name
     entries = {}
@@ -76,19 +74,19 @@ def upload_run(run_directory: Path, storage: StorageBackend, root: Path) -> dict
                 f"Failed to upload {path} to {storage.uri_for_prefix(key)}"
             )
         entries[name] = {"sha256": digest, "size": path.stat().st_size}
-    _update_manifest(root, run, entries)
+    _update_history(history, run, entries)
     return entries
 
 
-def download_run(run: str, storage: StorageBackend, root: Path) -> Path:
+def download_run(run: str, storage: StorageBackend, root: Path, history: Path) -> Path:
     """Fetch a run's combined files into `root/run`, unless they're current."""
     root = Path(root)
-    manifest = read_manifest(root)
-    if run not in manifest:
-        raise KeyError(f"{run} is not listed in {manifest_path(root)}")
+    runs = read_history(history)
+    if run not in runs:
+        raise KeyError(f"{run} is not listed in {history}")
     run_directory = root / run
     run_directory.mkdir(parents=True, exist_ok=True)
-    for name, entry in sorted(manifest[run].items()):
+    for name, entry in sorted(runs[run].items()):
         path = run_directory / name
         if path.is_file() and sha256_file(path) == entry["sha256"]:
             continue
@@ -102,7 +100,8 @@ def download_run(run: str, storage: StorageBackend, root: Path) -> Path:
                 )
             if sha256_file(temporary) != entry["sha256"]:
                 raise RuntimeError(
-                    f"{storage.uri_for_prefix(key)} does not match its manifest digest"
+                    f"{storage.uri_for_prefix(key)} does not match its digest "
+                    f"in {history}"
                 )
             temporary.replace(path)
         finally:
@@ -110,14 +109,14 @@ def download_run(run: str, storage: StorageBackend, root: Path) -> Path:
     return run_directory
 
 
-def _update_manifest(root: Path, run: str, entries: dict) -> None:
-    path = manifest_path(root)
+def _update_history(history: Path, run: str, entries: dict) -> None:
+    path = Path(history)
     with FileLock(path.with_name(path.name + ".lock")):
-        manifest = read_manifest(root)
-        manifest[run] = entries
+        runs = read_history(path)
+        runs[run] = entries
         temporary = path.with_name(f"{path.name}.{os.getpid()}.tmp")
         temporary.write_text(
-            json.dumps(dict(sorted(manifest.items())), indent=2, sort_keys=True) + "\n",
+            json.dumps(dict(sorted(runs.items())), indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
         temporary.replace(path)
