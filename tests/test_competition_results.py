@@ -154,8 +154,6 @@ def test_repository_manifest_lists_combined_files():
             assert len(entry["sha256"]) == 64 and entry["size"] > 0
 
 
-def test_results_default_to_s3_not_the_read_only_dataset_backend(
-    tmp_path, monkeypatch
-):
+def test_results_default_to_s3_not_the_read_only_dataset_backend(tmp_path, monkeypatch):
     monkeypatch.delenv("REMOTE_STORAGE_BACKEND", raising=False)
     assert isinstance(results_backend(tmp_path), S3StorageBackend)
