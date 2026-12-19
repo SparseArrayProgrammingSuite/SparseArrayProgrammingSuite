@@ -57,6 +57,17 @@ def summarize_results(paths: list[Path]) -> dict:
     }
 
 
+def _manifest_results() -> list[Path]:
+    from saps.competition_results import download_run, read_manifest, results_backend
+
+    root = REPO_ROOT / "competition"
+    storage = results_backend(root)
+    return [
+        download_run(run, storage, root) / "results.json"
+        for run in sorted(read_manifest(root))
+    ]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=(
@@ -69,7 +80,10 @@ def main() -> int:
         "results",
         nargs="*",
         type=Path,
-        help="Combined results files (default: all competition/run_*/results.json)",
+        help=(
+            "Combined results files (default: every run in "
+            "competition/manifest.json, downloaded if missing)"
+        ),
     )
     parser.add_argument(
         "--json",
@@ -77,14 +91,12 @@ def main() -> int:
         help="Include framework status counts and dataset totals as JSON",
     )
     args = parser.parse_args()
-    paths = args.results or sorted(
-        (REPO_ROOT / "competition").glob("run_*/results.json")
-    )
-    if not paths:
-        parser.error("No competition/run_*/results.json files found.")
     try:
+        paths = args.results or _manifest_results()
+        if not paths:
+            parser.error("competition/manifest.json lists no runs.")
         summary = summarize_results(paths)
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, RuntimeError, json.JSONDecodeError) as error:
         parser.error(str(error))
 
     if args.json:
