@@ -8,5 +8,15 @@
       "sha256": "e32c81099ef0f1cff11c94112feafe47037260c5b47c0ad1c920e60ee69cfb31",
       "size": 389696633
     }
+  },
+  "run_16927942": {
+    "machines.json": {
+      "sha256": "728342be9715d2afe60e1ee769d90360cac929ac4441dd38676dd89c64d3a4d6",
+      "size": 37261
+    },
+    "results.json": {
+      "sha256": "fffc3c34b2ee2bb785b77f13568fd5b45ea677f5702b4bcac623682dcb13722c",
+      "size": 5816362378
+    }
   }
 }
