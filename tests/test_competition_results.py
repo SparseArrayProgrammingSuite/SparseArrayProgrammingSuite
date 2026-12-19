@@ -13,7 +13,7 @@ from saps.competition_results import (
     results_backend,
     upload_run,
 )
-from saps.storage import sha256_file
+from saps.storage import S3StorageBackend, sha256_file
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -152,3 +152,8 @@ def test_repository_manifest_lists_combined_files():
         assert set(entries) == {"results.json", "machines.json"}
         for entry in entries.values():
             assert len(entry["sha256"]) == 64 and entry["size"] > 0
+
+
+def test_results_default_to_s3_not_the_read_only_dataset_backend(tmp_path, monkeypatch):
+    monkeypatch.delenv("REMOTE_STORAGE_BACKEND", raising=False)
+    assert isinstance(results_backend(tmp_path), S3StorageBackend)
