@@ -109,7 +109,23 @@ def _statistics_dataset_lookup(statistics: dict) -> dict[tuple[str, str, str], d
 def test_metadata_json_is_fresh():
     expected = _fresh_metadata_document()
     actual = _read_json(ROOT / "metadata.json")
-    assert actual == expected
+    # pytest's diff of two documents this large takes hours, so name the stale
+    # benchmarks instead.
+    if actual != expected:
+        expected_benchmarks = {b["name"]: b for b in expected["benchmarks"]}
+        actual_benchmarks = {b["name"]: b for b in actual.get("benchmarks", [])}
+        stale = sorted(
+            name
+            for name in expected_benchmarks.keys() | actual_benchmarks.keys()
+            if expected_benchmarks.get(name) != actual_benchmarks.get(name)
+        )
+        pytest.fail(
+            "metadata.json is stale; run ./bin/generate_metadata.py "
+            f"--statistics statistics.json. {len(stale)} benchmarks differ: "
+            + ", ".join(stale[:20])
+            + (", ..." if len(stale) > 20 else ""),
+            pytrace=False,
+        )
 
 
 def test_all_concrete_generators_have_parent_benchmarks():
