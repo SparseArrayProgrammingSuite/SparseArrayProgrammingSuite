@@ -66,6 +66,21 @@ def _statistics_tags(
     return tags
 
 
+def _dataset_metrics(
+    records: dict[tuple[str, ...], list[dict[str, Any]]],
+    key: tuple[str, ...],
+    *,
+    freshness: str,
+) -> dict[str, Any] | None:
+    metrics: dict[str, Any] | None = None
+    for record in records.get(key, []):
+        if record.get("freshness") not in (None, freshness):
+            continue
+        if "metrics" in record:
+            metrics = record["metrics"]
+    return metrics
+
+
 def _benchmark_statistics_tags(
     records: dict[tuple[str, ...], list[dict[str, Any]]],
     benchmark: dict[str, Any],
@@ -123,6 +138,13 @@ def metadata_document(statistics_paths: Iterable[Path] = ()) -> dict[str, Any]:
             for dataset in generator["datasets"]:
                 dataset["asv_param"] = f"{generator_name}.{dataset['name']}"
                 dataset["tags"] = _record_tags(dataset, generator["tags"])
+                dataset_metrics = _dataset_metrics(
+                    statistics,
+                    (benchmark_name, generator_name, dataset["name"]),
+                    freshness=dataset["freshness"],
+                )
+                if dataset_metrics is not None:
+                    dataset["metrics"] = dataset_metrics
 
         records.setdefault(_record_key(record), record)
 

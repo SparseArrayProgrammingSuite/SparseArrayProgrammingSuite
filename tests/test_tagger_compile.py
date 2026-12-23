@@ -52,15 +52,19 @@ def test_compiled_tagger_writes_dataset_statistics(tmp_path, monkeypatch):
     assert xp.stats == first_stats
     (record_path,) = stats_dir.glob("*.json")
     record = json.loads(record_path.read_text())
-    assert record == {
+    record_without_metrics = {k: v for k, v in record.items() if k != "metrics"}
+    assert record_without_metrics == {
         "benchmark_name": benchmark.name,
         "generator_name": param.generator.name,
         "dataset_name": param.dataset.name,
         "tags": xp.tags,
     }
+    assert set(record["metrics"]) == {"op_counts", "op_sparsity", "tensor_nnz"}
+    assert record["metrics"]["op_counts"]["matmul"] == 1
     document = json.loads(statistics_path.read_text())
     dataset = document["benchmarks"][0]["generators"][0]["datasets"][0]
     assert dataset["name"] == param.dataset.name
     assert dataset["freshness"] == param.dataset.freshness
     assert dataset["statistics"] == xp.tags
+    assert dataset["metrics"] == record["metrics"]
     benchmark.teardown(param)
