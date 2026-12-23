@@ -301,7 +301,7 @@ class FourCliqueCountingSNAPGenerator(Generator[FourCliqueCountingDataset]):
             FourCliqueCountingDataset("soc-sign-bitcoin-alpha", expected=30_948, suites=["standard"]),
             FourCliqueCountingDataset("com-LiveJournal", expected=5_216_918_441, suites=["standard"]),
             # GraphMiner: friendster.
-            FourCliqueCountingDataset("com-Friendster", expected=8_963_503_263, suites=["standard"]),
+            FourCliqueCountingDataset("com-Friendster", expected=8_963_503_263, suites=["standard-long"]),
             # GraphMiner: com-Orkut.
             FourCliqueCountingDataset("com-Orkut", expected=3_221_946_137, suites=["standard"]),
             # GraphMiner's youtube is a different graph.

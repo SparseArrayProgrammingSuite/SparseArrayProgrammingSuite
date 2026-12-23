@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Event
@@ -20,8 +22,13 @@ from botocore.exceptions import ClientError
 from filelock import FileLock
 
 import saps.storage
+import saps.zenodo
 from saps.benchmark import DataInstance
-from saps.storage import LocalStorageBackend, S3StorageBackend
+from saps.storage import (
+    LocalStorageBackend,
+    S3StorageBackend,
+    ZenodoStorageBackend,
+)
 
 
 def _expired_token_error(operation: str) -> ClientError:
@@ -359,3 +366,106 @@ def test_failed_downloads_do_not_poison_shared_cache(
     assert np.array_equal(
         to_numpy(backend.retrieve_dataset(generator, dataset).inputs[0]), np.arange(6)
     )
+
+
+class _FakeResponse(io.BytesIO):
+    def __init__(self, data: bytes, status: int = 200) -> None:
+        super().__init__(data)
+        self.status = status
+
+
+def _fake_zenodo(monkeypatch, files: dict[str, dict[str, bytes]], versions):
+    """Serve Zenodo records from memory: ``files`` maps each record ID to its
+    files, and ``versions`` each generator to its record IDs, newest first."""
+    requests = []
+
+    def fake_open(url, headers=None):
+        requests.append(url)
+        parsed = urllib.parse.urlparse(url)
+        if parsed.path.startswith("/api/communities/array/records"):
+            query = urllib.parse.parse_qs(parsed.query)
+            assert query["allversions"] == ["true"]
+            generator = query["q"][0].split("saps-generator:")[1].rstrip('"')
+            subjects = [{"subject": f"saps-generator:{generator}"}]
+            hits = [
+                {"id": record_id, "metadata": {"subjects": subjects}}
+                for record_id in versions.get(generator, [])
+            ]
+            return _FakeResponse(json.dumps({"hits": {"hits": hits}}).encode())
+        # Zenodo refuses file downloads that ask for its JSON record format.
+        assert "Accept" not in (headers or {})
+        _, record_id, _, key, _ = parsed.path.removeprefix("/api/").split("/")
+        data = files[record_id][key]
+        if headers and "Range" in headers:
+            start, end = headers["Range"].removeprefix("bytes=").split("-")
+            return _FakeResponse(data[int(start) : int(end) + 1], 206)
+        return _FakeResponse(data)
+
+    monkeypatch.setattr(saps.zenodo, "_open", fake_open)
+    return requests
+
+
+def test_zenodo_backend_reads_a_dataset_from_the_version_that_holds_it(
+    monkeypatch, tmp_path
+):
+    backend = ZenodoStorageBackend(tmp_path / "manifest.json", tmp_path / "cache")
+    dense = np.arange(6, dtype=np.float64).reshape(2, 3)
+    data = DataInstance(inputs=[from_numpy(dense)], meta={"source": "zenodo"})
+    digest = backend.serialize_data_to_file(data, tmp_path / "data.bsp.h5")
+    payload = (tmp_path / "data.bsp.h5").read_bytes()
+    path = f"example/small/{digest}.bsp.h5"
+    # The newest version holds other data; the older one holds this dataset,
+    # inside its zip after some leading bytes.
+    files = {
+        "2": {"example.index.json": b"{}", "example.zip": b""},
+        "1": {
+            "example.index.json": json.dumps(
+                {path: {"offset": 5, "size": len(payload)}}
+            ).encode(),
+            "example.zip": b"zip!\0" + payload + b"tail",
+        },
+    }
+    _fake_zenodo(monkeypatch, files, {"example": ["2", "1"]})
+    (tmp_path / "manifest.json").write_text(
+        json.dumps({"example.small": {"digest": digest}})
+    )
+    generator = SimpleNamespace(name="example")
+    dataset = SimpleNamespace(name="small")
+
+    restored = backend.retrieve_dataset(generator, dataset)
+
+    assert np.array_equal(to_numpy(restored.inputs[0]), dense)
+    assert restored.meta == {"source": "zenodo"}
+    assert (tmp_path / "cache" / path).read_bytes() == payload
+    assert backend.file_exists(path)
+    assert not backend.file_exists("example/other/0.bsp.h5")
+
+
+def test_zenodo_backend_is_read_only_and_reports_unpublished_datasets(
+    monkeypatch, tmp_path
+):
+    backend = ZenodoStorageBackend(tmp_path / "manifest.json", tmp_path / "cache")
+    _fake_zenodo(monkeypatch, {}, {})
+    (tmp_path / "manifest.json").write_text(
+        json.dumps({"example.small": {"digest": "0" * 64}})
+    )
+
+    with pytest.raises(RuntimeError, match="read-only"):
+        backend.upload_file(tmp_path / "data.bsp.h5", "example/small/0.bsp.h5")
+    with pytest.raises(RuntimeError, match="could not be downloaded"):
+        backend.retrieve_dataset(
+            SimpleNamespace(name="example"), SimpleNamespace(name="small")
+        )
+
+
+def test_zenodo_is_the_default_storage_backend(monkeypatch, tmp_path):
+    monkeypatch.delenv("REMOTE_STORAGE_BACKEND", raising=False)
+    monkeypatch.setenv("SAPS_ZENODO_SERVER", "https://sandbox.zenodo.org")
+
+    backend = saps.storage.build_storage_backend(
+        manifest_path=tmp_path / "manifest.json", cache_dir=tmp_path / "cache"
+    )
+
+    assert isinstance(backend, ZenodoStorageBackend)
+    assert backend.server == "https://sandbox.zenodo.org"
+    assert backend.community == "array"

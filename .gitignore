@@ -4,8 +4,6 @@
 .python-version
 results/*
 .saps/*
-# Competition runs are uploaded to S3 with bin/upload_results.py; see history.json.
-competition/run_*/
 *.lock
 
 # Byte-compiled / optimized / DLL files
@@ -180,3 +178,7 @@ cython_debug/
 .pixi/
 *.egg-info
 pixi.lock
+
+# Competition run directories. Combined results live in remote storage and
+# history.json; see scripts/competition_results.py.
+competition/run_*/

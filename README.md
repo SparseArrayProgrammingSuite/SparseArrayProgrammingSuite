@@ -33,7 +33,7 @@ pixi run ./bin/run_benchmark.py
 
 Useful runner options:
 
-- `--tag suite-test`: run datasets tagged for CI-sized correctness/performance checks.
+- `--tag suite-test`: run datasets tagged for CI-sized correctness/performance checks. Zenodo does not hold their cached data, so add `--remote-storage-backend s3`.
 - `--tag suite-standard`: run canonical suite datasets.
 - `--re REGEX`: include benchmark, generator, or dataset names matching a regex.
 - `--no-re REGEX`: exclude matching benchmark, generator, or dataset names.
@@ -46,11 +46,13 @@ Useful runner options:
   measurements, and teardown/checks.
 - `--chunk-count N --chunk-index I`: split the selected parameter cases across
   multiple processes and isolate transient output under `chunk-I` directories.
+- `--remote-storage-backend s3`: read cached datasets from the S3 development
+  bucket instead of their Zenodo records (see [Datasets And Storage](#datasets-and-storage)).
 
 For example:
 
 ```bash
-pixi run ./bin/run_benchmark.py --tag suite-test --quick --process-timeout 30
+pixi run ./bin/run_benchmark.py --tag suite-test --remote-storage-backend s3 --quick --process-timeout 30
 pixi run ./bin/run_benchmark.py --tag suite-standard --metrics time peakmem
 pixi run ./bin/run_benchmark.py --re bfs --no-re toy
 ```
@@ -305,6 +307,11 @@ competition/run_<cpu-array-job-id>/
   machines.json   # machine descriptions, indexed by ID
 ```
 
+Run directories are not committed. The combined `results.json` and
+`machines.json` are kept in the dataset bucket instead, and git tracks only
+`history.json`, which records each run's files by SHA-256 (see
+[Sharing competition results](#sharing-competition-results)).
+
 Slurm benchmark environments and pip/virtualenv caches live under
 `$TMPDIR/saps-competition-<job-id>-<task-index>/` on the assigned node. The wrapper
 requests 50 GB of local temporary disk per node with `--tmp=50G`. These files are
@@ -528,19 +535,33 @@ and diagnostics appear once in top-level tables. Machine references resolve
 through `machines.json`. Source file paths are relative to `run_directory`.
 Use `--metadata PATH` to combine against a different metadata file.
 
-Run directories are not committed. Once a run finishes, upload its combined
-files to S3, which records their public URLs in `history.json`, and commit
-`history.json`:
+### Sharing competition results
+
+Combined results are too large for git. Once a run has finished and been
+combined, upload its `results.json` and `machines.json` to the dataset bucket
+and commit the `history.json` entry that names them. Uploading needs write
+credentials, such as the `dataset-upload` AWS profile the Slurm scripts use:
 
 ```bash
-AWS_PROFILE=dataset-upload pixi run ./bin/upload_results.py
+AWS_PROFILE=dataset-upload pixi run ./scripts/competition_results.py upload competition/run_12345
+git add history.json
 ```
 
-The script uploads the highest-numbered run unless given `--run-directory`,
-writing `results.json` and `machines.json` to
-`s3://sparse-array-programming-suite/competition/run_<job-id>/`. It needs
-credentials with write access to the bucket. Uploading a run again replaces its
-entry in `history.json`.
+Without a run directory, `upload` takes the highest-numbered run. Each file is
+stored at `competition/<run>/<sha256>/<file>`, so uploading a newer combination
+of a run never replaces the version an older commit's history names.
+
+To fetch the results of every run listed in `history.json`, or of named runs,
+into `competition/<run>/` (reading needs no credentials):
+
+```bash
+pixi run ./scripts/competition_results.py download
+pixi run ./scripts/competition_results.py download run_12345
+```
+
+Files that already match `history.json` are not downloaded again.
+`scripts/list_failed_benchmarks.py` downloads the listed runs itself when it is
+given no results files.
 
 Diagnostics retain ASV's `errcode`, `stderr`, parameter names, start time, and
 duration. ASV reports these per benchmark invocation, potentially covering
@@ -719,7 +740,8 @@ To benchmark your own sparse framework, create a Python file that defines an `xp
 Then run:
 
 ```bash
-pixi run ./bin/run_benchmark.py --config saps.conf.json --tag suite-test --quick
+pixi run ./bin/run_benchmark.py --config saps.conf.json --tag suite-test \
+  --remote-storage-backend s3 --quick
 ```
 
 A framework wrapper is responsible for:
@@ -773,6 +795,7 @@ For a quick runner smoke test over CI-sized datasets:
 ```bash
 pixi run ./bin/run_benchmark.py \
   --tag suite-test \
+  --remote-storage-backend s3 \
   --metrics time \
   --quick \
   --process-timeout 30
@@ -784,7 +807,8 @@ Freshness tests check that generated artifacts still match the source code and m
 - `statistics.json` contains current trace-derived tags for datasets selected by the `suite-trace` tag.
 - `manifest.json` records current dataset freshness.
 - Every concrete generator is reachable through a benchmark, including shell benchmarks for intentionally standalone generators.
-- Every manifest record points to a dataset object that exists in the configured remote storage backend.
+- Every manifest record points to a dataset object that exists in the S3 development bucket.
+- The latest Zenodo record of every generator with `standard` or `shell` datasets holds the manifest's data and reads back correctly.
 
 Freshness tests are marked with `freshness` and are skipped by default. Run them with `pixi run pytest -m freshness tests/test_freshness.py`.
 
@@ -792,14 +816,13 @@ When freshness tests fail after a benchmark, generator, dependency, or storage c
 
 ## Datasets And Storage
 
-Datasets are generated by `Generator` classes and cached through the configured storage backend. The default remote backend is:
+Datasets are generated by `Generator` classes, cached in `.saps/outputs/cache`, and read from remote storage when the cache lacks them. `manifest.json` gives each dataset's SHA-256 digest, and every download is checked against it. There are three storage backends, chosen with `--remote-storage-backend` or `REMOTE_STORAGE_BACKEND`:
 
-```text
-REMOTE_STORAGE_BACKEND=s3
-REMOTE_STORAGE_BUCKET=sparse-array-programming-suite
-```
+- `zenodo`, the default: reads the `standard` and `shell` datasets from the records that `bin/upload_zenodo.py` publishes to the [Zenodo community](https://zenodo.org/communities/array/) (see CONTRIBUTING.md). It is read-only, needs no credentials, and reads a dataset from whichever version of its generator's record holds it, so older manifests keep working. `SAPS_ZENODO_SERVER` and `SAPS_ZENODO_COMMUNITY` point it elsewhere, such as at `https://sandbox.zenodo.org`.
+- `s3`, the development backend: the public bucket `sparse-array-programming-suite` holds every cached dataset, including the `test` and `standard-long` suites that Zenodo does not. `--cache-datasets` and `--trace-statistics` use it unless told otherwise, and `pytest` reads from it.
+- `local`: a directory, named by `--remote-storage-bucket`, for testing.
 
-Public reads should not require AWS credentials. Uploads to S3 do require credentials with write access:
+Reading from S3 needs no AWS credentials. Uploads to S3 do require credentials with write access:
 
 ```bash
 AWS_ACCESS_KEY_ID=... \
