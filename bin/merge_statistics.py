@@ -31,6 +31,8 @@ def add_dataset_metadata(target, source):
                 f"{target[key]} != {source[key]}"
             )
         target[key] = source[key]
+    if "metrics" in source:
+        target["metrics"] = source["metrics"]
 
 
 def merge_statistics(paths):

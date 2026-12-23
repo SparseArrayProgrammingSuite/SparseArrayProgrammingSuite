@@ -30,6 +30,7 @@ def _write_statistics_tags(
     dataset_file: str,
     dataset_freshness: str,
     tags: list[str],
+    metrics: dict | None = None,
 ):
     statistics_path.parent.mkdir(parents=True, exist_ok=True)
     if statistics_path.exists():
@@ -66,6 +67,8 @@ def _write_statistics_tags(
     dataset["file"] = dataset_file
     dataset["freshness"] = dataset_freshness
     dataset["statistics"] = sorted({*dataset.get("statistics", []), *tags})
+    if metrics is not None:
+        dataset["metrics"] = metrics
 
     document["benchmarks"] = sorted(
         document.get("benchmarks", []),
@@ -205,6 +208,23 @@ _NUMPY_FALLBACKS = {
     "sort",
     "take",
 }
+
+
+def _row_nnz_stats(array):
+    if getattr(array, "ndim", None) != 2:
+        return None
+    nrows = array.shape[0]
+    if nrows == 0:
+        return None
+    if hasattr(array, "asformat"):
+        counts = np.bincount(array.asformat("coo").coords[0], minlength=nrows)
+    else:
+        counts = np.count_nonzero(array, axis=1)
+    return {
+        "max_nnz_per_row": int(counts.max()),
+        "mean_nnz_per_row": float(counts.mean()),
+        "std_nnz_per_row": float(counts.std()),
+    }
 
 
 def _fill_is_nonzero(value) -> bool:
@@ -376,6 +396,52 @@ def tags_from_stats(stats: dict) -> list[str]:
         tags.add("dynamic-sparsity")
 
     return sorted(f"feature-{tag}" for tag in tags)
+
+
+def _distribution(values: list[float]) -> dict | None:
+    if not values:
+        return None
+    array = np.asarray(values, dtype=float)
+    return {
+        "count": int(array.size),
+        "mean": float(array.mean()),
+        "std": float(array.std()),
+        "min": float(array.min()),
+        "max": float(array.max()),
+    }
+
+
+def metrics_from_stats(stats: dict) -> dict:
+    tensors = stats.get("tensors", [])
+    input_count = stats.get("input_tensor_count", 0)
+
+    op_counts = {key: int(count) for key, count in stats.get("operators", {}).items()}
+
+    op_sparsity: dict[str, dict] = {}
+    for key, invocations in stats.get("operator_operand_stats", {}).items():
+        sparsities = [
+            operand["sparsity"]
+            for operands in invocations
+            for operand in operands
+            if operand.get("sparsity") is not None
+        ]
+        distribution = _distribution(sparsities)
+        if distribution is not None:
+            op_sparsity[key] = distribution
+
+    def _nnz_distribution(records: list[dict]) -> dict | None:
+        return _distribution([t["nnz"] for t in records if t.get("nnz") is not None])
+
+    tensor_nnz = {
+        "input": _nnz_distribution(tensors[:input_count]),
+        "derived": _nnz_distribution(tensors[input_count:]),
+    }
+
+    return {
+        "op_counts": op_counts,
+        "op_sparsity": op_sparsity,
+        "tensor_nnz": tensor_nnz,
+    }
 
 
 class TaggedArray:
@@ -734,6 +800,7 @@ class TaggerFramework(Framework):
             "operator_arg_counts": {},
             "operator_operand_stats": {},
             "tensors": [],
+            "input_tensor_count": 0,
         }
 
     def reset_stats(self):
@@ -741,10 +808,15 @@ class TaggerFramework(Framework):
         self.stats["operator_arg_counts"].clear()
         self.stats["operator_operand_stats"].clear()
         self.stats["tensors"].clear()
+        self.stats["input_tensor_count"] = 0
 
     @property
     def tags(self) -> list[str]:
         return tags_from_stats(self.stats)
+
+    @property
+    def metrics(self) -> dict:
+        return metrics_from_stats(self.stats)
 
     def _record_operation(self, namespace, name, args, kwargs):
         key = f"{namespace}.{name}" if namespace else name
@@ -797,6 +869,7 @@ class TaggerFramework(Framework):
             "nnz": nnz,
             "sparsity": sparsity,
             "sparsity_factor": sparsity_factor,
+            "row_nnz": _row_nnz_stats(array),
             "fill_value": fill_value,
             "elementwise_ops_since_reduction": elementwise_ops_since_reduction,
         }
@@ -934,7 +1007,9 @@ class TaggerFramework(Framework):
             self.reset_stats()
             # Conversion happens before this callable. Include input tensors
             # even when the benchmark returns them without doing any operations.
-            self.stats["tensors"].extend(self._operand_stats(args, kwargs))
+            input_stats = self._operand_stats(args, kwargs)
+            self.stats["tensors"].extend(input_stats)
+            self.stats["input_tensor_count"] = len(input_stats)
             output = compiled(*args, **kwargs)
             if metadata is not None:
                 self._write_tagger_stats(metadata)
@@ -946,11 +1021,13 @@ class TaggerFramework(Framework):
         stats_dir = os.environ.get("SAPS_TAGGER_STATS_DIR")
         statistics_path = os.environ.get("SAPS_STATISTICS_PATH")
         tags = self.tags
+        metrics = self.metrics
         data = {
             "benchmark_name": metadata["benchmark_name"],
             "generator_name": metadata["generator_name"],
             "dataset_name": metadata["dataset_name"],
             "tags": tags,
+            "metrics": metrics,
         }
         if stats_dir:
             path = Path(stats_dir)
@@ -976,6 +1053,7 @@ class TaggerFramework(Framework):
                 metadata["dataset_file"],
                 metadata["dataset_freshness"],
                 tags,
+                metrics,
             )
 
     def einsum(self, prgm, **kwargs):
